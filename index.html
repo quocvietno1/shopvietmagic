@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UABE mini</title>
+<style>
+:root{--bg:#eef2f6;--surface:#fff;--fg:#111827;--muted:#7b8794;--line:#e2e8ef;--line2:#cfd8e3;--ac:#0f766e;--ac-soft:#e6f7f4;--ink:#052e2b;--ok:#047857;--err:#dc2626;--r:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1218;--surface:#141b23;--fg:#e8eef4;--muted:#8b98a6;--line:#222c37;--line2:#33404d;--ac:#2dd4bf;--ac-soft:#123b38;--ink:#04201d;--ok:#34d399;--err:#fb7185}}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:18px 14px 40px;max-width:680px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0 0 12px}
+h1::before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--ac);margin-right:8px;vertical-align:1px}
+h2{font-size:13px;font-weight:650;margin:0 0 10px}
+h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 7px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.gate{max-width:440px;margin:6vh auto}
+label{display:block;margin:8px 0 4px;color:var(--muted);font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft);background:var(--surface)}
+input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+input[type=file]{display:none}
+button{height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:var(--ac);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){filter:brightness(1.07)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#keyBtn{margin-top:8px}
+#bi{display:block;width:100%;height:42px;margin:0;font-size:14px}
+.togbtn{display:block;width:100%;text-align:left;background:var(--surface);border-color:var(--line2);color:var(--fg)}
+.togbtn[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--ac-soft)}
+.msg{font-size:11px;min-height:15px;color:var(--muted);margin-top:8px;text-align:center}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
+.filebtn{display:block;text-align:center;height:36px;line-height:34px;margin:8px 0 5px;border:1px solid var(--line2);border-radius:8px;color:var(--ac);font-size:12px;font-weight:650;cursor:pointer}
+.filebtn:hover{border-color:var(--ac);background:var(--ac-soft)}
+.slot{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;background:var(--bg)}
+.slot.off{opacity:.45;filter:saturate(.4)}
+.slot label{margin:8px 0 4px}
+.slot input[type=file]{display:none}
+.sstat{display:block;min-height:14px;margin-top:6px;font-size:11px;color:var(--muted)}
+.chkrow{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;user-select:none}
+.chkrow span{text-transform:none;letter-spacing:0}
+.chkrow input{appearance:none;position:relative;width:32px;height:18px;flex:0 0 auto;border:0;border-radius:99px;background:var(--line2);margin:0;cursor:pointer;transition:.18s}
+.chkrow input::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.18s}
+.chkrow input:checked{background:var(--ac)}
+.chkrow input:checked::after{transform:translateX(14px)}
+.chkrow input:disabled{cursor:not-allowed}
+#info,#shname1,#dname2,#shstatus1,#dstatus2{font-size:11px;color:var(--muted);margin-top:6px;word-break:break-word}
+.preview{height:56px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;margin:8px 0;background-color:var(--bg);background-image:linear-gradient(45deg,#ffffff18 25%,transparent 25%),linear-gradient(-45deg,#ffffff18 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff18 75%),linear-gradient(-45deg,transparent 75%,#ffffff18 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+#swatch2{width:94%;height:78%;border-radius:6px;border:1px solid #ffffff66}
+.hexrow{display:flex;gap:7px;align-items:center;margin-top:7px}
+input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);cursor:pointer}
+#hex2{flex:1;min-width:0;font-family:ui-monospace,monospace}
+.channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:8px 0}
+.channels label{margin:0 0 3px;text-align:center}
+.channels input{height:34px;padding:0 3px;text-align:center}
+.shcard{border:1px solid var(--line);border-radius:9px;padding:10px;margin:8px 0;background:var(--surface)}
+.shrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}
+.shrow label{margin:0 0 3px}
+.shcard select,.shcard input{height:32px;padding:0 7px;font-size:12px}
+.shcard input[type=color]{height:32px;padding:2px}
+.owrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.owrow input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
+.owrow input[type=number]{width:66px;height:34px;text-align:center}
+#shcv1{display:block;width:min(100%,104px);height:auto;margin:10px auto;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+@media(max-width:520px){body{padding:14px 10px 32px}.card{padding:12px}.channels{grid-template-columns:repeat(2,1fr)}.shrow{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<h1>UABE mini</h1>
+<section class="card gate" id="gate">
+ <h2>Key</h2>
+ <input id="keyIn" type="text" placeholder="VIETMAGIC-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+ <button id="keyBtn">Kích hoạt</button>
+ <div id="keyMsg" class="msg"></div>
+</section>
+<div id="app" hidden>
+<section class="card">
+ <h2>Bundle</h2>
+ <label class="filebtn" for="f">Chọn file</label>
+ <input type="file" id="f">
+ <div id="info"></div>
+</section>
+<div id="w" hidden>
+<section class="card" id="lay1">
+ <h2>Mục 1</h2>
+ <button type="button" class="togbtn" id="btn1" aria-pressed="false">Dump shader</button>
+<div id="body1" hidden>
+ <div id="slots">
+  <div class="slot" id="slot1">
+   <!-- SỬA PATH ID MỤC 1 TẠI value="..." DƯỚI ĐÂY (cách nhau bằng dấu ,) -->
+   <input type="hidden" class="sid" value="-9100795982958301886,-9035108902830936174,-9026910701870900618,-9007693228912274671,-8997106950628589213,-8628838832141034920,-8478029966577821520,-8300143392923685275,-7923361199306356510,-7919289929048511156,-7709220198674806991,-7706366410487681155,-7648380874459134198,-7456319726778811706,-7344005846864345052,-7339408303987581151,-7106736734728441084,-7004811514525122860,-6752853195891321129,-6459306806531658896,-6375313063198326696,-6270563965509291523,-6026104910837093439,-5920383567553540455,-5872325297670611112,-5664652606272631681,-5388386145261749177,-5381494253620645623,-5339677376830617823,-5267951441417683021,-5218768421193374683,-5184199314942601180,-5168853197254188432,-5144153974769986392,-5058626917479854697,-4913963027189738187,-4814203374122363260,-4726425179719287549,-4682061540934771623,-4624236391397968036,-4331561319072659840,-4276782135174193143,-4171241964067754433,-4154530581799566842,-4146218516961544267,-3505057722772339092,-3333330928057165289,-3031719595090146954,-2885793021519948212,-2647287901542129866,-2402914596233482413,-2201932135457296856,-2100518061103543280,-2074241388561204983,-2030389712589308136,-2011758839161573205,-1596360303464866160,-1448973888806096987,-1438580827440221202,-1220194553357519090,-1109336298079871230,-1071840675521347683,-1019189972885584108,-939216692836093808,-934991696120657538,-905636281508599772,-723329848025175956,-285044295343334755,-49519599925927102,25192581745665058,174363873095465402,330342519523230076,620121191737748205,836456116427350965,839317541599106419,933850315165359844,960716667399522089,1012005951022822578,1096586328476600333,1211870851384695552,1304023185857453668,1464069391648158187,1509403462873646640,1552025574220148707,1812728425033534067,1813675767442400851,2169977587886556346,2497203188221635835,2544576509462487716,2699990779563049093,2756210444661902506,2808188420600785363,3008973465495415106,3188242941404455618,3256695002432349354,3504935391519681939,3586539510690888244,4075269574385116870,4103501002781238896,4306781829263684978,4498569630278472289,4523168878531498088,4574083651140609685,4925795290281485147,5002262239714730122,5074095012765464246,5266849724489020296,5416705511188829536,5518984230936204898,5535151704536395474,5572883836869302896,5691380203591518833,5858115296128740488,5890274956527467465,5908125900634458713,6000176837535201695,6024171594064492898,6176303638670562741,6276975003217442154,6298710103464477480,6304401076706122608,6337164326870709673,6368672465741314381,6517498028284942625,6831856860032126211,7059652379905184230,7086531073837455588,7165227724904226424,7350253606330738762,7562733715703912717,7632719723457429223,7655477890141195209,7796715460158179885,7829645994112320953,8009967136636585461,8156564312501016934,8202074510731077585,8226928945473814163,8384730506943621737,8771220642493824362,8822911357643875964,8901864930205853581,9026648381118478326">
+   <label class="filebtn" for="sf1">Chọn dump</label>
+   <input type="file" id="sf1" class="sfile" accept=".txt">
+   <div id="shname1"></div>
+   <div id="edit1" hidden>
+    <div id="shlayers1"></div>
+    <label>Độ dày viền</label>
+    <div class="owrow"><input id="sow1" type="range" min="0" max="20" step="0.1" value="3"><input id="sown1" type="number" min="0" max="20" step="0.1" value="3"></div>
+    <canvas id="shcv1" width="120" height="240"></canvas>
+    <small id="shstatus1"></small>
+   </div>
+   <small class="sstat"></small>
+  </div>
+ </div>
+</div>
+</section>
+<section class="card" id="lay2">
+ <label class="chkrow"><input type="checkbox" id="use2"><span>Mục 2</span></label>
+ <div id="wrap2" hidden>
+ <div class="slot" id="slot2">
+  <!-- SỬA PATH ID MỤC 2 TẠI value="..." DƯỚI ĐÂY (cách nhau bằng dấu ,) -->
+  <input type="hidden" class="sid" value="1326426700897502131,893500320385684910,-1207920594130857939">
+  <label class="filebtn" for="f2">Chọn dump</label>
+  <input type="file" id="f2" class="sfile" accept=".txt">
+  <div id="dname2"></div>
+  <div id="edit2" hidden>
+   <div class="preview"><div id="swatch2"></div></div>
+   <div class="channels">
+    <div><label>R</label><input id="r2" type="number" min="0" max="1" step="0.01" value="0"></div>
+    <div><label>G</label><input id="g2" type="number" min="0" max="1" step="0.01" value="1"></div>
+    <div><label>B</label><input id="b2" type="number" min="0" max="1" step="0.01" value="1"></div>
+    <div><label>A</label><input id="a2" type="number" min="0" max="1" step="0.01" value="0.6"></div>
+   </div>
+   <div class="hexrow"><input id="picker2" type="color" value="#00FFFF"><input id="hex2" type="text" value="#00FFFF"></div>
+   <small id="dstatus2"></small>
+  </div>
+  <small class="sstat"></small>
+ </div>
+</div>
+</section>
+<section class="card actions">
+ <button id="bi">Import &amp; lưu</button>
+ <div id="msg" class="msg"></div>
+</section>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const te=new TextEncoder(),td=new TextDecoder();
+const CS=("AABB|AnimationClip|AnimationCurve|AnimationState|Array|Base|BitField|bitset|bool|char|ColorRGBA|Component|data|deque|double|dynamic_array|FastPropertyName|first|float|Font|GameObject|Generic Mono|GradientNEW|GUID|GUIStyle|int|list|long long|map|Matrix4x4f|MdFour|MonoBehaviour|MonoScript|m_ByteSize|m_Curve|m_EditorClassIdentifier|m_EditorHideFlags|m_Enabled|m_ExtensionPtr|m_GameObject|m_Index|m_IsArray|m_IsStatic|m_MetaFlag|m_Name|m_ObjectHideFlags|m_PrefabInternal|m_PrefabParentObject|m_Script|m_StaticEditorFlags|m_Type|m_Version|Object|pair|PPtr<Component>|PPtr<GameObject>|PPtr<Material>|PPtr<MonoBehaviour>|PPtr<MonoScript>|PPtr<Object>|PPtr<Prefab>|PPtr<Sprite>|PPtr<TextAsset>|PPtr<Texture>|PPtr<Texture2D>|PPtr<Transform>|Prefab|Quaternionf|Rectf|RectInt|RectOffset|second|set|short|size|SInt16|SInt32|SInt64|SInt8|staticvector|string|TextAsset|TextMesh|Texture|Texture2D|Transform|TypelessData|UInt16|UInt32|UInt64|UInt8|unsigned int|unsigned long long|unsigned short|vector|Vector2f|Vector3f|Vector4f|m_ScriptingClassIdentifier|Gradient|Type*|int2_storage|int3_storage|BoundsInt|m_CorrespondingSourceObject|m_PrefabInstance|m_PrefabAsset|FileSize|Hash128").split('|').join('\0')+'\0';
+const P={SInt8:['Int8',1],UInt8:['Uint8',1],char:['Uint8',1],bool:['Uint8',1],short:['Int16',2],SInt16:['Int16',2],UInt16:['Uint16',2],'unsigned short':['Uint16',2],int:['Int32',4],SInt32:['Int32',4],'unsigned int':['Uint32',4],UInt32:['Uint32',4],'Type*':['Uint32',4],float:['Float32',4],'long long':['BigInt64',8],SInt64:['BigInt64',8],'unsigned long long':['BigUint64',8],UInt64:['BigUint64',8],FileSize:['BigUint64',8],double:['Float64',8]};
+
+class R{constructor(b,le){this.b=b;this.v=new DataView(b.buffer,b.byteOffset,b.byteLength);this.p=0;this.le=!!le}
+ g(m,s){const x=this.v['get'+m](this.p,this.le);this.p+=s;return x}
+ u8(){return this.b[this.p++]}u16(){return this.g('Uint16',2)}i16(){return this.g('Int16',2)}u32(){return this.g('Uint32',4)}i32(){return this.g('Int32',4)}i64(){return this.g('BigInt64',8)}
+ bytes(n){const x=this.b.subarray(this.p,this.p+n);if(x.length<n)throw new Error('Hết dữ liệu');this.p+=n;return x}
+ cstr(){let e=this.p;while(this.b[e])e++;const s=td.decode(this.b.subarray(this.p,e));this.p=e+1;return s}
+ align(n=4){this.p=Math.ceil(this.p/n)*n}}
+class W{constructor(le){this.b=new Uint8Array(1<<16);this.p=0;this.le=!!le}
+ need(n){if(this.p+n>this.b.length){const x=new Uint8Array(Math.max(this.b.length*2,this.p+n));x.set(this.b);this.b=x}}
+ put(m,s,x){this.need(s);new DataView(this.b.buffer)['set'+m](this.p,x,this.le);this.p+=s}
+ u8(x){this.put('Uint8',1,x)}u16(x){this.put('Uint16',2,x)}u32(x){this.put('Uint32',4,x)}i32(x){this.put('Int32',4,x)}i64(x){this.put('BigInt64',8,x)}
+ bytes(a){this.need(a.length);this.b.set(a,this.p);this.p+=a.length}
+ cstr(s){this.bytes(te.encode(s));this.u8(0)}
+ align(n=4){while(this.p%n)this.u8(0)}
+ out(){return this.b.slice(0,this.p)}}
+const cat=a=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+
+function lz4d(s,n){const o=new Uint8Array(n);let i=0,p=0;while(i<s.length&&p<n){const t=s[i++];let l=t>>4,c;if(l==15)do{c=s[i++];l+=c}while(c==255);
+ for(let k=0;k<l;k++)o[p++]=s[i++];if(p>=n)break;const off=s[i]|s[i+1]<<8;i+=2;let m=t&15;if(m==15)do{c=s[i++];m+=c}while(c==255);m+=4;for(let k=0;k<m;k++,p++)o[p]=o[p-off]}return o}
+function lz4e(s){const n=s.length,o=new Uint8Array(n+(n/255|0)+64),h=new Int32Array(1<<16).fill(-1);let p=0,a=0,q=0;
+ const len=x=>{while(x>=255){o[q++]=255;x-=255}o[q++]=x};
+ const emit=(lit,m,off)=>{const t=q++;o[t]=Math.min(lit,15)<<4;if(lit>=15)len(lit-15);o.set(s.subarray(a,a+lit),q);q+=lit;if(m>=0){o[q++]=off&255;o[q++]=off>>8;if(m>=15){o[t]|=15;len(m-15)}else o[t]|=m}};
+ while(p+12<n){const x=s[p]|s[p+1]<<8|s[p+2]<<16|s[p+3]<<24,k=Math.imul(x,2654435761)>>>16,c=h[k];h[k]=p;
+  if(c>=0&&p-c<65536&&s[c]==s[p]&&s[c+1]==s[p+1]&&s[c+2]==s[p+2]&&s[c+3]==s[p+3]){let m=4;while(p+m<n-5&&s[c+m]==s[p+m])m++;emit(p-a,m-4,p-c);p+=m;a=p}else p++}
+ emit(n-a,-1);return o.slice(0,q)}
+function lzmaD(s,n){const d0=s[0],lc=d0%9,lp=((d0/9)|0)%5,pb=(d0/45)|0;let ip=6,range=0xFFFFFFFF,code=0;for(let i=0;i<4;i++)code=((code<<8)|s[ip++])>>>0;
+ const P=k=>new Uint16Array(k).fill(1024),isM=P(192),isR=P(12),g0=P(12),g1=P(12),g2=P(12),r0l=P(192),lit=P(0x300<<(lc+lp)),slot=[P(64),P(64),P(64),P(64)],spec=P(115),al=P(16),mk=()=>({ch:P(2),lo:P(128),mi:P(128),hi:P(256)}),L=mk(),RL=mk(),o=new Uint8Array(n);
+ const bit=(p,i)=>{const v=p[i],bd=(range>>>11)*v;let b;if(code<bd){range=bd;p[i]=v+((2048-v)>>5);b=0}else{range-=bd;code-=bd;p[i]=v-(v>>5);b=1}if(range<0x1000000){range=(range<<8)>>>0;code=((code<<8)|s[ip++])>>>0}return b};
+ const bt=(p,base,nb)=>{let m=1;for(let i=0;i<nb;i++)m=(m<<1)|bit(p,base+m);return m-(1<<nb)};
+ const rbt=(p,base,nb)=>{let m=1,r=0;for(let i=0;i<nb;i++){const b=bit(p,base+m);m=(m<<1)|b;r|=b<<i}return r};
+ const dir=nb=>{let r=0;for(let i=0;i<nb;i++){range>>>=1;let b=0;if(code>=range){code-=range;b=1}r=r*2+b;if(range<0x1000000){range=(range<<8)>>>0;code=((code<<8)|s[ip++])>>>0}}return r};
+ const dl=(C,ps)=>!bit(C.ch,0)?bt(C.lo,ps*8,3):!bit(C.ch,1)?8+bt(C.mi,ps*8,3):16+bt(C.hi,0,8);
+ let st=0,r0=0,r1=0,r2=0,r3=0,pos=0;const pm=(1<<pb)-1,lm=(1<<lp)-1;
+ while(pos<n){const ps=pos&pm;
+  if(!bit(isM,(st<<4)+ps)){const prev=pos?o[pos-1]:0,base=0x300*(((pos&lm)<<lc)+(prev>>(8-lc)));let sym=1;
+   if(st>=7){let mb=o[pos-r0-1];while(sym<0x100){const mbit=(mb>>7)&1;mb<<=1;const b=bit(lit,base+((1+mbit)<<8)+sym);sym=(sym<<1)|b;if(mbit!==b){while(sym<0x100)sym=(sym<<1)|bit(lit,base+sym);break}}}
+   else while(sym<0x100)sym=(sym<<1)|bit(lit,base+sym);
+   o[pos++]=sym&255;st=st<4?0:st<10?st-3:st-6;continue}
+  let len;
+  if(!bit(isR,st)){r3=r2;r2=r1;r1=r0;len=dl(L,ps);st=st<7?7:10;const sl=bt(slot[Math.min(len,3)],0,6);
+   if(sl<4)r0=sl;else{const nb=(sl>>1)-1;let d=((2|(sl&1))<<nb)>>>0;if(sl<14)d+=rbt(spec,d-sl-1,nb);else{d+=dir(nb-4)*16;d+=rbt(al,0,4)}r0=d;if(r0===0xFFFFFFFF)break}
+   len+=2}
+  else{if(!bit(g0,st)){if(!bit(r0l,(st<<4)+ps)){st=st<7?9:11;o[pos]=o[pos-r0-1];pos++;continue}}
+   else{let d;if(!bit(g1,st))d=r1;else{if(!bit(g2,st))d=r2;else{d=r3;r3=r2}r2=r1}r1=r0;r0=d}
+   len=dl(RL,ps)+2;st=st<7?8:11}
+  for(let k=0;k<len&&pos<n;k++,pos++)o[pos]=o[pos-r0-1]}
+ return o}
+function lzmaE(data){const N=data.length,dict=1<<22;let out=new Uint8Array(Math.max(1024,N>>1)),op=0,low=0,range=0xFFFFFFFF,cache=0,cs=1;
+ const put=b=>{if(op>=out.length){const x=new Uint8Array(out.length*2);x.set(out);out=x}out[op++]=b};
+ const shift=()=>{const hi=low>=4294967296?1:0,lo=low>>>0;if(lo<0xFF000000||hi){let t=cache;do{put((t+hi)&255);t=255}while(--cs!==0);cache=lo>>>24}cs++;low=(lo&0xFFFFFF)*256};
+ const eb=(p,i,b)=>{const v=p[i],bd=(range>>>11)*v;if(b){low+=bd;range-=bd;p[i]=v-(v>>5)}else{range=bd;p[i]=v+((2048-v)>>5)}while(range<0x1000000){range=(range<<8)>>>0;shift()}};
+ const ed=(v,nb)=>{for(let i=nb-1;i>=0;i--){range>>>=1;if(Math.floor(v/2**i)&1)low+=range;while(range<0x1000000){range=(range<<8)>>>0;shift()}}};
+ const bt=(p,base,nb,sym)=>{let m=1;for(let i=nb-1;i>=0;i--){const b=(sym>>i)&1;eb(p,base+m,b);m=(m<<1)|b}};
+ const rbt=(p,base,nb,sym)=>{let m=1;for(let i=0;i<nb;i++){const b=sym&1;sym>>=1;eb(p,base+m,b);m=(m<<1)|b}};
+ const P=k=>new Uint16Array(k).fill(1024),isM=P(192),isR=P(12),lit=P(0x300<<3),slot=[P(64),P(64),P(64),P(64)],spec=P(115),al=P(16),ch=P(2),lo=P(128),mi=P(128),hi=P(256);
+ const el=(l,ps)=>{if(l<8){eb(ch,0,0);bt(lo,ps*8,3,l)}else if(l<16){eb(ch,0,1);eb(ch,1,0);bt(mi,ps*8,3,l-8)}else{eb(ch,0,1);eb(ch,1,1);bt(hi,0,8,l-16)}};
+ const head=new Int32Array(1<<16).fill(-1),prv=new Int32Array(N),hs=i=>(Math.imul(data[i]|data[i+1]<<8|data[i+2]<<16,0x9E3779B1)>>>16);
+ const ins=i=>{if(i+3<=N){const h=hs(i);prv[i]=head[h];head[h]=i}};
+ const find=i=>{let bl=0,bd=0;if(i+3>N)return[0,0];const mx=Math.min(273,N-i);let c=head[hs(i)],n=48;while(c>=0&&n--&&i-c<=dict){if(data[c+bl]===data[i+bl]){let l=0;while(l<mx&&data[c+l]===data[i+l])l++;if(l>bl){bl=l;bd=i-c;if(l===mx)break}}c=prv[c]}if(bl<3||(bl===3&&bd>4096))return[0,0];return[bl,bd]};
+ let pos=0,state=0,rep0=0;
+ while(pos<N){let[l,d]=find(pos);ins(pos);if(l>=3&&pos+1<N){const[l2]=find(pos+1);if(l2>l+1)l=0}
+  const ps=pos&3;
+  if(l<3){eb(isM,(state<<4)+ps,0);const prev=pos?data[pos-1]:0,base=0x300*(prev>>5);
+   if(state<7){let sym=data[pos]|0x100;do{eb(lit,base+(sym>>8),(sym>>7)&1);sym<<=1}while(sym<0x10000)}
+   else{let mb=data[pos-rep0-1],offs=0x100,sym=data[pos]|0x100;do{mb<<=1;eb(lit,base+offs+(mb&offs)+(sym>>8),(sym>>7)&1);sym<<=1;offs&=~(mb^sym)}while(sym<0x10000)}
+   state=state<4?0:state<10?state-3:state-6;pos++;continue}
+  eb(isM,(state<<4)+ps,1);eb(isR,state,0);el(l-2,ps);const d0=d-1;let sl=d0;if(d0>=4){const n=31-Math.clz32(d0);sl=(n<<1)|((d0>>>(n-1))&1)}
+  bt(slot[Math.min(l-2,3)],0,6,sl);
+  if(sl>=4){const fb=(sl>>1)-1,b=((2|(sl&1))<<fb)>>>0,pr=d0-b;if(sl<14)rbt(spec,b-sl-1,fb,pr);else{ed(Math.floor(pr/16),fb-4);rbt(al,0,4,pr&15)}}
+  rep0=d0;state=state<7?7:10;for(let k=1;k<l;k++)ins(pos+k);pos+=l}
+ for(let i=0;i<5;i++)shift();
+ const r=new Uint8Array(5+op);r[0]=93;new DataView(r.buffer).setUint32(1,dict,true);r.set(out.subarray(0,op),5);return r}
+function unpack(s,n,type){if(type==0)return s;if(type==1)return lzmaD(s,n);if(type==2||type==3)return lz4d(s,n);throw new Error('Kiểu nén '+type+' chưa hỗ trợ trong bản này')}
+
+function parseBundle(buf){const r=new R(buf,false);if(r.cstr()!=='UnityFS')throw new Error('Không phải UnityFS');
+ const b={ver:r.u32(),plat:r.cstr(),uver:r.cstr()};r.i64();const cb=r.u32(),ub=r.u32();b.flags=r.u32();
+ if(b.flags&0x80)throw new Error('Block info ở cuối file chưa hỗ trợ');
+ if(b.ver>=7)r.align(16);
+ const raw0=r.bytes(cb);if(b.flags&0x200)r.align(16);const bi=new R(unpack(raw0,ub,b.flags&0x3f),false);bi.p=16;
+ const bl=[],nc=bi.i32();for(let i=0;i<nc;i++)bl.push([bi.u32(),bi.u32(),bi.u16()]);
+ b.nodes=[];const nn=bi.i32();for(let i=0;i<nn;i++)b.nodes.push({ofs:Number(bi.i64()),size:Number(bi.i64()),flags:bi.u32(),path:bi.cstr()});
+ b.data=cat(bl.map(x=>unpack(r.bytes(x[1]),x[0],x[2]&0x3f)));return b}
+function buildBundle(b,ds,mode){const ns=[];let o=0;ds.forEach((d,i)=>{ns.push([o,d.length,b.nodes[i].flags,b.nodes[i].path]);o+=d.length});
+ const all=cat(ds),bl=[],zs=[],lz=mode==='lzma';
+ if(lz){const z=lzmaE(all);bl.push([all.length,z.length,1]);zs.push(z)}
+ else for(let p=0;p<all.length;p+=0x20000){const c=all.subarray(p,p+0x20000),z=mode==='lz4'?lz4e(c):c,u=mode==='lz4'&&z.length<c.length;bl.push([c.length,u?z.length:c.length,u?2:0]);zs.push(u?z:c)}
+ const bi=new W(false);bi.bytes(new Uint8Array(16));bi.u32(bl.length);for(const x of bl){bi.u32(x[0]);bi.u32(x[1]);bi.u16(x[2])}
+ bi.u32(ns.length);for(const n of ns){bi.i64(BigInt(n[0]));bi.i64(BigInt(n[1]));bi.u32(n[2]);bi.cstr(n[3])}
+ const raw=bi.out(),bib=lz?lzmaE(raw):raw,h=new W(false);h.cstr('UnityFS');h.u32(b.ver);h.cstr(b.plat);h.cstr(b.uver);const at=h.p;h.i64(0n);h.u32(bib.length);h.u32(raw.length);h.u32((b.flags&~0x3f)|(lz?1:0));
+ if(b.ver>=7)h.align(16);h.bytes(bib);if(b.flags&0x200)h.align(16);for(const z of zs)h.bytes(z);const out=h.out();new DataView(out.buffer).setBigInt64(at,BigInt(out.length),false);return out}
+
+function readTT(r,ver){const n=r.i32(),sl=r.i32(),sz=ver>=19?32:24,base=r.p;r.p=base+n*sz;const sb=r.bytes(sl);
+ const str=o=>{if(o>=0x80000000){o-=0x80000000;return CS.slice(o,CS.indexOf('\0',o))}let e=o;while(sb[e])e++;return td.decode(sb.subarray(o,e))};
+ r.p=base;const flat=[];for(let i=0;i<n;i++){r.u16();const level=r.u8();r.u8();const t=r.u32(),nm=r.u32();r.i32();r.i32();const flag=r.i32();if(ver>=19)r.p+=8;flat.push({level,type:str(t),name:str(nm),flag,kids:[]})}
+ r.p=base+n*sz+sl;let root=null;const st=[];for(const x of flat){while(st.length&&st[st.length-1].level>=x.level)st.pop();st.length?st[st.length-1].kids.push(x):root=x;st.push(x)}return root}
+function parseSF(d0){let base=0;const x=new DataView(d0.buffer,d0.byteOffset,d0.length),v8=p=>p+12<=d0.length?x.getUint32(p+8):0;
+ if(!(v8(0)>=17&&v8(0)<=22)){base=-1;for(let p=4;p<=64&&base<0;p+=4)if(v8(p)===22)base=p;if(base<0)throw new Error('Không nhận ra header serialized file')}
+ const d=d0.subarray(base),r=new R(d,false);r.u32();r.u32();const ver=r.u32();let dOff=r.u32();if(ver<17||ver>22)throw new Error('Serialized version '+ver+' chưa hỗ trợ');
+ const le=r.u8()==0;r.p+=3;if(ver>=22){r.u32();r.i64();dOff=Number(r.i64());r.i64()}r.le=le;
+ const uv=r.cstr();r.i32();const tt=!!r.u8(),nt=r.i32(),types=[];
+ for(let i=0;i<nt;i++){const cid=r.i32();r.u8();r.i16();if(cid==114)r.p+=16;r.p+=16;let root=null;if(tt){root=readTT(r,ver);if(ver>=21){const c=r.i32();r.p+=4*c}}types.push({cid,root})}
+ const no=r.i32(),objs=[];for(let i=0;i<no;i++){r.align(4);const pid=r.i64(),at=r.p,start=ver>=22?Number(r.i64()):r.u32(),sat=r.p,size=r.u32(),tid=r.i32();objs.push({pid,at,sat,start,size,tid})}
+ return{d,pre:d0.slice(0,base),base,ver,dOff,le,uv,types,objs}}
+function buildSF(sf,mods){const head=sf.d.slice(0,sf.dOff),dv=new DataView(head.buffer),parts=[];let pos=0;
+ for(const o of sf.objs){const m=mods.get(o.pid.toString()),b=m||objBytes(sf,o),len=m?m.length:o.size,pad=(8-pos%8)%8;
+  if(pad){parts.push(new Uint8Array(pad));pos+=pad}if(sf.ver>=22)dv.setBigInt64(o.at,BigInt(pos),sf.le);else dv.setUint32(o.at,pos,sf.le);dv.setUint32(o.sat,len,sf.le);parts.push(b);pos+=len}
+ if(sf.ver>=22)dv.setBigInt64(24,BigInt(sf.dOff+pos),false);else dv.setUint32(4,sf.dOff+pos,false);return cat([sf.pre,head,...parts])}
+
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+function fmtF(v){if(v!==v)return'nan';if(!isFinite(v))return v>0?'inf':'-inf';let s=String(v);for(let p=1;p<=9;p++){const t=v.toPrecision(p);if(Math.fround(+t)===v){s=t;break}}
+ if(/e/.test(s)&&Math.abs(v)>=1e-5&&Math.abs(v)<1e16)s=String(+s);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s}
+function dv(n,r,ind,out){const t=n.type,pre=' '.repeat(ind),fl=n.flag&0x4000?1:0;
+ if(t==='string'){const s=td.decode(r.bytes(r.i32()));r.align();out.push(`${pre}${fl} string ${n.name} = "${s}"`);return}
+ if(t==='Array'){const c=r.i32();out.push(`${pre}${fl} Array Array (${c} items)`,`${pre} ${n.kids[0].flag&0x4000?1:0} int size = ${c}`);for(let i=0;i<c;i++){out.push(`${pre} [${i}]`);dv(n.kids[1],r,ind+2,out)}if(fl)r.align();return}
+ if(t==='TypelessData'){const b=r.bytes(r.i32());out.push(`${pre}${fl} TypelessData ${n.name}`,`${pre} 0 int size = ${b.length}`,`${pre} 0 UInt8 data = ${hex(b)}`);if(fl)r.align();return}
+ if(n.kids.length){out.push(`${pre}${fl} ${t} ${n.name}`);for(const k of n.kids)dv(k,r,ind+1,out);if(fl)r.align();return}
+ const pt=P[t];if(!pt)throw new Error('Kiểu chưa hỗ trợ: '+t);const v=r.g(pt[0],pt[1]);
+ out.push(`${pre}${fl} ${t} ${n.name} = ${t==='bool'?(v?'true':'false'):t==='float'?fmtF(v):String(v)}`);if(fl)r.align()}
+const objBytes=(sf,o)=>sf.d.subarray(sf.dOff+o.start,sf.dOff+o.start+o.size);
+function getName(sf,o){const ty=sf.types[o.tid];if(!ty.root)return'';try{const r=new R(objBytes(sf,o),sf.le);for(const k of ty.root.kids){const out=[];dv(k,r,0,out);if(k.name==='m_Name'&&k.type==='string'){const n=out[0].replace(/^[^"]*"/,'').slice(0,-1);return n.length<=80&&!/[\x00-\x08\x0e-\x1f]/.test(n)?n:''}}}catch(e){}return''}
+
+const LRE=/^(\d) (.+?) (\S+)(?: \(\d+ items?\))?(?: = (.*))?$/;
+function parseDump(text){const top=[],st=[];for(const raw of text.split(/\r?\n/)){if(!raw.trim())continue;const ind=raw.length-raw.trimStart().length,s=raw.trim(),n={ind,kids:[],kind:'field',has:false,val:null,type:'',name:'',al:'0'};
+ if(/^\[\d+\]$/.test(s))n.kind='index';else{const m=LRE.exec(s.endsWith(' =')?s+' ':s);if(!m)continue;n.al=m[1];n.type=m[2];n.name=m[3];if(m[4]!==undefined){n.has=true;n.val=m[4]}}
+ while(st.length&&st[st.length-1].ind>=ind)st.pop();(st.length?st[st.length-1].kids:top).push(n);st.push(n)}return top}
+function wprim(t,v,w){const pt=P[t];if(!pt)throw new Error('Kiểu chưa hỗ trợ: '+t);v=v.trim();let x;
+ if(t==='bool')x=/^(1|true)$/i.test(v)?1:0;else if(t==='float'||t==='double')x=v==='nan'?NaN:v==='inf'?Infinity:v==='-inf'?-Infinity:parseFloat(v);
+ else if(pt[1]==8)x=BigInt(v);else x=parseInt(v,10);if(typeof x==='number'&&x!==x&&!/^(nan|float|double)$/.test(t)&&t!=='float'&&t!=='double')throw new Error('Giá trị sai: '+v);w.put(pt[0],pt[1],x)}
+function ser(n,w){const t=n.type;
+ if(n.has&&!n.kids.length){if(t==='string'){let s=n.val.trim();if(s.length>=2&&s[0]==='"'&&s.slice(-1)==='"')s=s.slice(1,-1);const b=te.encode(s);w.i32(b.length);w.bytes(b);w.align();return}wprim(t,n.val,w);if(n.al==='1')w.align();return}
+ if(t==='TypelessData'){const h=((n.kids.find(k=>k.name==='data')||{}).val||'').trim(),b=new Uint8Array(h.length>>1);for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);w.i32(b.length);w.bytes(b);if(n.al==='1')w.align();return}
+ if(t==='Array'){const it=n.kids.filter(k=>k.kind==='index');w.i32(it.length);for(const k of it)ser(k.kids[0],w);if(n.al==='1')w.align();return}
+ for(const k of n.kids)if(k.kind==='field')ser(k,w);if(n.al==='1')w.align()}
+
+function openFile(buf){const isB=String.fromCharCode(...buf.subarray(0,7))==='UnityFS';let bundle=null,ni=-1,d=buf;
+ if(isB){bundle=parseBundle(buf);ni=bundle.nodes.findIndex(n=>n.flags&4);if(ni<0)throw new Error('Không thấy serialized file trong bundle');const n=bundle.nodes[ni];d=bundle.data.subarray(n.ofs,n.ofs+n.size)}
+ const sf=parseSF(d);for(const o of sf.objs){const ty=sf.types[o.tid];o.tn=ty.root?ty.root.type:'class '+ty.cid;o.name=getName(sf,o);o.id=o.pid.toString()}
+ return{bundle,ni,sf,mods:new Map(),cab:bundle?bundle.nodes[ni].path:'',origLen:buf.length}}
+function rebuild(S){const sfb=buildSF(S.sf,S.mods);S.msg='';
+ let out=S.bundle?buildBundle(S.bundle,S.bundle.nodes.map((n,i)=>i===S.ni?sfb:S.bundle.data.subarray(n.ofs,n.ofs+n.size)),'lz4'):sfb;
+ const n=out.length,orig=S.origLen;
+ if(n<=orig){const p=new Uint8Array(orig);p.set(out);out=p;S.msg='LZ4: '+n+' byte | đã đệm '+(orig-n)+' byte 0x00 cho đủ '+orig+' byte (đúng MB gốc)'}
+ else S.msg='LZ4: '+n+' byte | LỚN HƠN file gốc '+(n-orig)+' byte, không cắt về được MB gốc';return out}
+function importDump(S,id,text){const o=S.sf.objs.find(x=>x.id===id);if(!o)throw new Error('Không tìm thấy path id '+id+' trong file');const tree=parseDump(text)[0];if(!tree)throw new Error('File dump rỗng hoặc sai định dạng');
+ const w=new W(S.sf.le);ser(tree,w);const nb=w.out(),root=S.sf.types[o.tid].root;
+ let warn=false;if(root){try{const r=new R(nb,S.sf.le);dv(root,r,0,[]);if(r.p<nb.length||r.p-nb.length>3)warn=true}catch(e){warn=true}}
+ S.mods.set(id,nb);return warn}
+globalThis.UT={lzmaD,lzmaE,R,dv,openFile,rebuild,importDump,parseBundle,parseSF,lz4e,lz4d,objBytes};
+
+/* Điền thông tin Supabase project của bạn vào 2 dòng dưới */
+const SB_URL='https://yezjicprwkrfyaskzkuc.supabase.co';
+const SB_ANON='sb_publishable_fPEHVH_ZEDTXZigm4r4FKQ_3pxcFw9n';
+const sb=(window.supabase&&SB_URL&&SB_ANON)?supabase.createClient(SB_URL,SB_ANON):null;
+if(typeof document!=='undefined'){
+const $=i=>document.getElementById(i);
+let S=null,fname='';const log=t=>{const e=$('msg');e.textContent=t;e.className='msg'+(/Lỗi|LỖI|Không |chưa |Thiếu |không /.test(t)?' err':/OK|đã lưu/.test(t)?' ok':'')};
+let activated=false,locked=true,activeKey='';
+const keyMsg=(t,ok)=>{const e=$('keyMsg');e.textContent=t;e.className='msg'+(ok?' ok':(/Lỗi|Không |không |chưa /.test(t)?' err':''))};
+const lockApp=()=>{locked=true;document.querySelectorAll('#app input,#app button,#app select').forEach(e=>e.disabled=true)};
+$('keyBtn').onclick=async()=>{
+ const k=$('keyIn').value.trim().toUpperCase();
+ if(!k)return keyMsg('Lỗi: nhập key.');
+ if(!sb)return keyMsg('Lỗi: chưa cấu hình Supabase.');
+ keyMsg('Đang kiểm tra...');
+ const {data,error}=await sb.rpc('check_uabe_key',{p_key:k});
+ if(error)return keyMsg('Lỗi: '+error.message);
+ if(!data)return keyMsg('Lỗi: key không hợp lệ hoặc đã dùng.');
+ activeKey=k;activated=true;locked=false;
+ $('gate').hidden=true;$('app').hidden=false;
+ keyMsg('Key hợp lệ — bạn có 1 lượt edit/tải.',true);
+};
+const save=(data,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+const allSlots=()=>[...document.querySelectorAll('.slot')];
+const slots=()=>allSlots().filter(s=>s.id!=='slot2'||$('use2').checked);
+const idsOf=s=>[...new Set(s.querySelector('.sid').value.split(',').map(x=>x.trim()).filter(Boolean))];
+const checkDup=()=>{const all=slots().map(idsOf),seen=new Set(),dup=new Set();
+ all.forEach(ids=>ids.forEach(id=>seen.has(id)?dup.add(id):seen.add(id)));
+ slots().forEach(x=>x.querySelector('.sstat').textContent=dup.size?'Path id trùng giữa 2 mục: '+[...dup].join(', '):'')};
+$('btn1').onclick=()=>{const b=$('body1');b.hidden=!b.hidden;$('btn1').setAttribute('aria-pressed',String(!b.hidden))};
+const applyUse2=()=>{
+ const on=$('use2').checked;
+ $('wrap2').hidden=!on;
+ $('slot2').classList.toggle('off',!on);
+ $('slot2').querySelectorAll('input,button,select').forEach(e=>e.disabled=!on);
+ $('slot2').querySelector('.sstat').textContent=on?'':'Đã tắt';
+ checkDup();
+};
+$('use2').onchange=()=>{if(locked)return;applyUse2()};
+applyUse2();
+$('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{log('Đang đọc...');fname=f.name;S=openFile(new Uint8Array(await f.arrayBuffer()));
+ const c={};S.sf.objs.forEach(o=>c[o.tn]=(c[o.tn]||0)+1);$('info').textContent=f.name+': '+S.sf.objs.length+' object, Unity '+S.sf.uv+'. '+Object.entries(c).map(x=>x[0]+' '+x[1]).join(', ');
+ $('w').hidden=false;log('')}catch(x){log('Lỗi: '+x.message)}};
+$('bi').onclick=async()=>{
+ if(locked)return log('Lỗi: chưa kích hoạt key hoặc đã hết lượt.');
+ if(!S)return log('Lỗi: chưa mở file.');
+ const M=slots().map((s,i)=>({s,n:i+1,ids:idsOf(s),f:s.querySelector('.sfile').files[0],st:s.querySelector('.sstat')}));
+ const use=M.filter(x=>x.ids.length||x.f);
+ if(!use.length)return log('Lỗi: chưa chọn file txt'+($('use2').checked?'':' (mục 2 đang tắt)')+'.');
+ for(const x of use){x.st.textContent='';if(!x.ids.length){x.st.textContent='Thiếu path id';return log('Lỗi: thiếu path id.')}if(!x.f){x.st.textContent='Thiếu file txt';return log('Lỗi: thiếu file txt.')}}
+ const seen=new Set();
+ for(const x of use)for(const id of x.ids){if(seen.has(id)){use.forEach(y=>y.st.textContent='Trùng id');return log('Lỗi: path id bị trùng.')}seen.add(id)}
+ const miss=use.flatMap(x=>x.ids.filter(id=>!S.sf.objs.some(o=>o.id===id)));
+ if(miss.length){use.forEach(x=>x.st.textContent='Sai id');return log('Lỗi: path id không tồn tại trong bundle.')}
+ let ok=0,er=0;
+ for(const x of use){let t;
+  if(x.s.id==='slot1'){
+   if(!sh.ok||!sh.orig){x.st.textContent='Shader chưa sẵn sàng';return log('Lỗi: shader mục 1 chưa hợp lệ.')}
+   try{t=SH.build(sh.orig,shCfg())}catch(e){x.st.textContent='Lỗi shader';return log('Lỗi: shader mục 1 chưa hợp lệ.')}
+  }
+  else if(x.s.id==='slot2'){if(!dim.ready){x.st.textContent='_DimColor chưa hợp lệ';return log('Lỗi: _DimColor mục 2 chưa hợp lệ.')}t=dimText()}
+  else t=await x.f.text();
+  let bad=0;
+  for(const id of x.ids){try{importDump(S,id,t);ok++}catch(e){bad++;er++}}
+  x.st.textContent=bad?'Có lỗi import':'OK';
+ }
+ if(!ok)return log('Lỗi: không import được object nào.');
+ try{
+  const out=rebuild(S);save(out,fname);
+  let consumed=false;
+  if(activeKey&&sb){const r=await sb.rpc('finish_uabe_key',{p_key:activeKey});consumed=!!r.data}
+  log('Import OK — đã lưu '+fname+(er?' (có '+er+' lỗi)':'')+(consumed?' — key đã dùng, hết lượt':' — key đã hết hạn'));lockApp();
+ }
+ catch(e){log('Lỗi khi lưu: '+e.message)}
+};
+const dim={ready:false,text:'',orig:'',hits:[]};
+const dIds=['r2','g2','b2','a2'];
+const dclamp=n=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0));
+const dvals=()=>dIds.map(id=>dclamp(parseFloat($(id).value)));
+const dhex=v=>'#'+v.slice(0,3).map(n=>Math.round(n*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+const dcss=v=>`rgba(${Math.round(v[0]*255)},${Math.round(v[1]*255)},${Math.round(v[2]*255)},${v[3]})`;
+function locateDim(text){
+ const lines=text.split('\n'),L=[];let off=0;
+ for(const s of lines){L.push({s,start:off});off+=s.length+1}
+ const hits=[],lab=['r','g','b','a'];
+ for(let i=0;i<L.length;i++){
+  if(!/m_Name\s*=\s*"_DimColor"|first\s*=\s*"_DimColor"/.test(L[i].s))continue;
+  const vals=[];
+  for(let j=i+1;j<Math.min(i+60,L.length)&&vals.length<4;j++){
+   const s=L[j].s;
+   for(let k=0;k<4;k++){
+    if(vals[k])continue;
+    const m=new RegExp('^\\s*[01] float m_DefValue\\['+k+'\\] = ([^\\r\\n]+)').exec(s)||
+           new RegExp('^\\s*[01] float '+lab[k]+' = ([^\\r\\n]+)').exec(s);
+    if(m){const t=m[1],start=L[j].start+m[0].length-t.length;vals[k]={start,end:start+t.length,k,text:t}}
+   }
+  }
+  if(vals.length===4&&vals.every(Boolean))hits.push(vals);
+ }
+ return hits;
+}
+function dimText(){
+ if(!dim.orig||!dim.hits.length)return dim.orig||'';
+ const v=dvals();let out=dim.orig;
+ for(const p of dim.hits.flat().sort((a,b)=>b.start-a.start))out=out.slice(0,p.start)+String(Number(v[p.k].toFixed(6)))+out.slice(p.end);
+ return out;
+}
+function drefresh(fromPicker){
+ const v=dvals(),h=dhex(v);$('swatch2').style.background=dcss(v);
+ if(!fromPicker){$('picker2').value=h;$('hex2').value=h}
+ dim.text=dimText();
+ if(dim.ready)$('dstatus2').textContent='Đã chỉnh _DimColor'+(dim.hits.length>1?' ('+dim.hits.length+' chỗ)':'')+': '+v.map(n=>Number(n.toFixed(2))).join(', ');
+}
+$('f2').onchange=async e=>{const f=e.target.files[0];if(!f)return;dim.orig=await f.text();dim.hits=locateDim(dim.orig);dim.ready=dim.hits.length>0;$('dname2').textContent=f.name;
+ if(!dim.ready){$('dstatus2').textContent='Không tìm thấy _DimColor có đủ 4 giá trị.';$('edit2').hidden=true;return}
+ $('edit2').hidden=false;dim.hits[0].map(p=>Number(p.text.trim())).forEach((n,i)=>$(dIds[i]).value=n);drefresh()};
+dIds.forEach(id=>$(id).oninput=()=>drefresh());
+$('picker2').oninput=()=>{const h=$('picker2').value;[1,3,5].forEach((p,i)=>$(dIds[i]).value=parseInt(h.slice(p,p+2),16)/255);drefresh(true);$('hex2').value=h.toUpperCase()};
+$('hex2').onchange=()=>{let h=$('hex2').value.trim();if(!/^#?[0-9a-f]{6}$/i.test(h)){$('dstatus2').textContent='Mã HEX không hợp lệ';return}if(!h.startsWith('#'))h='#'+h;$('picker2').value=h;[1,3,5].forEach((p,i)=>$(dIds[i]).value=parseInt(h.slice(p,p+2),16)/255);drefresh(true);$('hex2').value=h.toUpperCase()};
+drefresh();
+const SH=(()=>{
+function lz4dec(s){const o=[];let i=0;while(i<s.length){const t=s[i++];let l=t>>4;if(l===15){let b;do{b=s[i++];l+=b}while(b===255)}
+for(let k=0;k<l;k++)o.push(s[i++]);if(i>=s.length)break;const off=s[i]|(s[i+1]<<8);i+=2;let m=t&15;
+if(m===15){let b;do{b=s[i++];m+=b}while(b===255)}m+=4;for(let k=0;k<m;k++)o.push(o[o.length-off])}return Uint8Array.from(o)}
+function lz4enc(s){const n=s.length,out=[],tab=new Map();let a=0,i=0;
+const ext=v=>{while(v>=255){out.push(255);v-=255}out.push(v)};
+while(i<=n-12){const key=(s[i]|(s[i+1]<<8)|(s[i+2]<<16)|(s[i+3]<<24))>>>0;const c=tab.get(key);tab.set(key,i);
+if(c!==undefined&&i-c>0&&i-c<=65535){let ml=4;const mx=n-5-i;while(ml<mx&&s[c+ml]===s[i+ml])ml++;const lit=i-a;
+out.push((Math.min(lit,15)<<4)|Math.min(ml-4,15));if(lit>=15)ext(lit-15);for(let k=a;k<i;k++)out.push(s[k]);
+out.push((i-c)&255,(i-c)>>8);if(ml-4>=15)ext(ml-4-15);i+=ml;a=i}else i++}
+const lit=n-a;out.push(Math.min(lit,15)<<4);if(lit>=15)ext(lit-15);for(let k=a;k<n;k++)out.push(s[k]);return Uint8Array.from(out)}
+const u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+const lat=u=>{let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return r};
+const unlat=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+function fl(v){const r=v.toFixed(8).replace(/0+$/,'');return r.endsWith('.')?r+'0':r}
+const TAU=6.2831853;let zwritePatched=false;
+const PRE3='float hs3(vec3 p)\n{\n    return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);\n}\n';
+const NZ=PRE3+'float nz3(vec3 p)\n{\n    vec3 i = floor(p);\n    vec3 f = fract(p);\n    f = f * f * (3.0 - 2.0 * f);\n    float a = mix(mix(hs3(i), hs3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hs3(i + vec3(0.0, 1.0, 0.0)), hs3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y);\n    float b = mix(mix(hs3(i + vec3(0.0, 0.0, 1.0)), hs3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hs3(i + vec3(0.0, 1.0, 1.0)), hs3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y);\n    return mix(a, b, f.z);\n}\nfloat fbm3(vec3 p)\n{\n    return 0.5 * nz3(p) + 0.3 * nz3(p * 2.1) + 0.2 * nz3(p * 4.3);\n}\n';
+const HSH='float hsh(vec2 p)\n{\n    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);\n}\n';
+function genNew(e,P,hn,C1,C2,E3){
+const k=fl(1/P),HZ='    float h0 = '+hn+';\n',mc='    vec3 col = mix('+C1+', '+C2+', f);\n',w=fl(TAU/P),TM='    float tm = _Time.y * '+fl(2/P)+';\n',mm=x=>'    vec3 col = mix('+C1+', '+C2+', '+x+');\n';
+switch(e){
+case'smoke':return{P:1,pre:NZ,af:1,c:TM+'    vec3 q = vs_RPOS * vec3(2.4, 1.6, 2.4) + vec3(0.0, -tm * 0.55, 0.0);\n    float wp = nz3(q * 1.7 + 3.1);\n    q += (wp - 0.5) * vec3(1.1, 0.8, 1.1);\n    float f = smoothstep(0.3, 0.8, fbm3(q));\n'+mc+'    float af = 0.3 + 0.7 * f;\n'};
+case'water':return{P:1,c:TM+'    vec3 rp = vs_RPOS;\n    float w1 = sin(rp.y * 9.0 + rp.x * 5.0 - tm * 3.0);\n    float w2 = sin(rp.y * 14.0 - rp.z * 6.0 - tm * 4.3 + 1.7);\n    float w3 = sin((rp.x + rp.z) * 8.0 + rp.y * 4.0 - tm * 2.2 + 4.1);\n    float cw = (w1 + w2 + w3) * 0.3333333;\n'+mm('0.5 + 0.5 * cw')+'    col += vec3(0.9, 1.0, 1.0) * (pow(1.0 - abs(cw), 7.0) * 0.45);\n'};
+case'lava':return{P:1,pre:NZ,c:TM+'    vec3 q = vs_RPOS * 2.2 + vec3(0.0, tm * 0.25, 0.0);\n    float wp = nz3(q * 0.9 + tm * 0.1);\n    float n = fbm3(q + vec3(wp));\n    float cr = pow(1.0 - abs(n * 2.0 - 1.0), 5.0);\n'+mm('cr')+'    col = mix(col, vec3(1.0, 0.95, 0.6), pow(cr, 4.0) * 0.7);\n'};
+case'aurora':return{P:1,c:TM+'    vec3 rp = vs_RPOS;\n    float w = sin(rp.x * 5.0 + rp.z * 3.0 + 2.0 * sin(rp.y * 3.0 - tm * 1.2) + tm * 0.9);\n    float br = 0.5 + 0.5 * sin(rp.y * 4.0 - tm * 2.0);\n'+mm('0.5 + 0.5 * w')+'    col *= 0.65 + 0.7 * br * br;\n'};
+case'galaxy':return{P:1,pre:NZ,c:TM+'    vec3 rp = vs_RPOS;\n    float neb = fbm3(rp * 1.6 + vec3(tm * 0.08, 0.0, 0.0));\n'+mm('smoothstep(0.25, 0.8, neb)')+'    vec3 sc = floor(rp * 22.0);\n    float tw = 0.5 + 0.5 * sin(tm * 5.0 + hs3(sc + 7.0) * 6.2831853);\n    col += vec3(1.0) * (step(0.975, hs3(sc)) * tw);\n'};
+case'electric':return{P:1,pre:NZ,c:TM+'    float n = fbm3(vs_RPOS * 3.0 + vec3(0.0, -tm * 0.4, tm * 0.3));\n    float ln = 1.0 - smoothstep(0.0, 0.05, abs(n - 0.5));\n'+mm('ln')+'    col = mix(col, vec3(1.0), ln * ln * 0.8);\n'};
+case'matrix':return{P:1,pre:PRE3,c:TM+'    vec3 rp = vs_RPOS;\n    float cid = floor(rp.x * 16.0 + rp.z * 9.0);\n    float on = step(0.4, hs3(vec3(cid, 1.0, 5.0)));\n    float sp = 0.5 + hs3(vec3(cid, 2.0, 5.0));\n    float s = fract(hs3(vec3(cid, 3.0, 5.0)) - rp.y * 0.5 - tm * sp);\n'+mm('pow(s, 4.0) * on')+'    col = mix(col, vec3(1.0), smoothstep(0.95, 1.0, s) * on);\n'};
+case'rainbow':return{H:1,c:HZ+'    float hu = h0 + _Time.y * '+k+';\n    vec3 col = clamp(abs(mod(hu * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);\n'};
+case'heart':return{c:'    float p = fract(_Time.y * '+k+');\n    float f = smoothstep(0.0, 0.07, p) * (1.0 - smoothstep(0.07, 0.22, p)) + 0.7 * smoothstep(0.26, 0.32, p) * (1.0 - smoothstep(0.32, 0.5, p));\n'+mc};
+case'glitch':return{H:1,pre:HSH,c:HZ+'    float tk = floor(_Time.y * '+fl(16/P)+');\n    float bd = floor(h0 * 14.0);\n    float f = step(0.5, hsh(vec2(bd, tk)));\n'+mc+'    col = mix(col, vec3(1.0), step(0.93, hsh(vec2(bd + 7.0, tk))));\n'};
+case'scan':return{H:1,c:HZ+'    float s = h0 - (1.1 - fract(_Time.y * '+k+') * 1.2);\n    float g = s > 0.0 ? exp(-s * 3.5) : exp(s * 30.0);\n    vec3 col = mix('+C1+', '+C2+', g);\n    col = mix(col, vec3(1.0), exp(-abs(s) * 70.0));\n'};
+case'fire':return{H:1,c:HZ+'    float f = clamp(1.0 - h0 * 1.15 + 0.2 * sin(h0 * 24.0 - _Time.y * '+fl(TAU*3/P)+') + 0.1 * sin(h0 * 41.0 - _Time.y * '+fl(TAU*5.1/P)+'), 0.0, 1.0);\n'+mc};
+case'sparkle':return{H:1,pre:HSH,c:HZ+'    vec3 col = mix('+C1+', '+C2+', 0.5 + 0.5 * sin(h0 * 5.0 + _Time.y * '+w+'));\n    vec2 cell = floor(gl_FragCoord.xy / 5.0) + vec2(37.0, 17.0) * floor(_Time.y * '+fl(12/P)+');\n    col = mix(col, vec3(1.0), step(0.965, hsh(cell)));\n'};
+case'stripes':return{H:1,c:HZ+'    float u = fract(h0 * 4.0 + _Time.y * '+k+');\n    float f = smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.5, 0.56, u));\n'+mc};
+case'lightning':return{pre:HSH,c:'    float q = _Time.y * '+fl(3/P)+';\n    float p = fract(q);\n    float on = step(0.55, hsh(vec2(floor(q), 3.0)));\n    float fz = clamp(on * (exp(-p * 7.0) + 0.7 * exp(-abs(p - 0.3) * 25.0)), 0.0, 1.0);\n    vec3 col = mix('+C1+', '+C2+', fz);\n    col = mix(col, vec3(1.0), fz * fz);\n'};
+case'dissolve':return{P:1,H:1,af:1,pre:NZ,c:HZ+TM+'    float hh = clamp(h0, 0.0, 1.0);\n    float n = fbm3(vs_RPOS * 5.0) * 0.35;\n    float d = hh + n + 0.05 - fract(tm * 0.5) * 1.45;\n    float eg = exp(-abs(d) * 35.0);\n    vec3 col = mix('+C1+', '+C2+', eg);\n    col += vec3(1.0) * (eg * eg * 0.4);\n    float af = smoothstep(-0.03, 0.05, d);\n'};
+case'radar':return{P:1,H:1,c:HZ+TM+'    float hh = clamp(h0, 0.0, 1.0);\n    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001);\n    float sw = fract(tm * 0.5) * 6.2831853;\n    float diff = mod(ang - sw + 3.14159265, 6.2831853) - 3.14159265;\n    float beam = pow(1.0 - abs(diff) / 3.14159265, 6.0);\n    float lead = exp(-abs(diff) * 40.0);\n    float ring = smoothstep(0.86, 1.0, 0.5 + 0.5 * sin(hh * 55.0 - tm * 3.0));\n    vec3 col = mix('+C1+' * 0.6, '+C2+', beam * 0.85);\n    col += vec3(1.0) * (lead * 0.7);\n    col += '+C2+' * (ring * 0.25);\n'};
+case'plasma':return{P:1,c:TM+'    vec3 pp = vs_RPOS * 3.0;\n    float tt = tm * 3.14159265;\n    float pl = sin(pp.x + tt) + sin(pp.y * 1.3 - tt * 0.7) + sin((pp.x + pp.y) * 0.8 + pp.z * 1.1 + tt * 1.3);\n    float f = 0.5 + 0.5 * sin(pl * 1.6);\n    vec3 col = mix('+C1+', '+C2+', f);\n'};
+case'hologram':return{H:1,pre:PRE3,c:HZ+'    float hh = clamp(h0, 0.0, 1.0);\n    float scan = 0.5 + 0.5 * sin(hh * 120.0 + _Time.y * '+w+');\n    float flick = 0.8 + 0.2 * sin(_Time.y * 31.0) * sin(_Time.y * 17.0);\n    vec3 col = mix('+C1+', '+C2+', scan * 0.45) * flick;\n    float bar = step(0.975, hs3(vec3(floor(hh * 24.0), floor(_Time.y * 6.0), 3.0)));\n    col = mix(col, vec3(1.0), bar * 0.65);\n'};
+case'static':return{pre:PRE3,c:'    vec2 sc = floor(gl_FragCoord.xy / 2.0);\n    float tk = floor(_Time.y * '+fl(64/P)+');\n    float nn = hs3(vec3(sc, tk));\n    float tear = step(0.994, hs3(vec3(floor(gl_FragCoord.y / 3.0), floor(_Time.y * 9.0), 7.0)));\n    vec3 col = mix('+C1+', '+C2+', step(0.5, nn));\n    col = mix(col, vec3(1.0), tear * 0.7);\n    col *= 0.88 + 0.12 * sin(gl_FragCoord.y * 0.05 - _Time.y * 6.0);\n'};
+case'voronoi':return{P:1,H:1,pre:PRE3,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494 + 0.5;\n    vec2 pp = vec2(ang * 6.0, clamp(h0, 0.0, 1.0) * 6.0);\n    vec2 ip = floor(pp);\n    vec2 fp = pp - ip;\n    float f1 = 8.0;\n    float f2 = 8.0;\n    for(int yy = -1; yy <= 1; yy++)\n    {\n        for(int xx = -1; xx <= 1; xx++)\n        {\n            vec2 g = vec2(float(xx), float(yy));\n            vec2 o = vec2(hs3(vec3(ip + g, 3.0)), hs3(vec3(ip + g, 7.0)));\n            o = 0.5 + 0.5 * sin(tm * 3.14159265 + 6.2831853 * o);\n            float d = length(g + o - fp);\n            if(d < f1) { f2 = f1; f1 = d; }\n            else if(d < f2) { f2 = d; }\n        }\n    }\n    float e = 1.0 - smoothstep(0.0, 0.10, f2 - f1);\n    vec3 col = mix('+C1+', '+C2+', e);\n    col += '+C2+' * (e * e * 0.6);\n'};
+case'spiral':return{P:1,H:1,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float hh = clamp(h0, 0.0, 1.0);\n    float s = fract(ang * 2.0 + hh * 1.6 - tm * 0.5);\n    float f = smoothstep(0.0, 0.12, s) * (1.0 - smoothstep(0.40, 0.55, s));\n    vec3 col = mix('+C1+', '+C2+', f);\n    col += '+C2+' * (pow(1.0 - smoothstep(0.0, 0.06, s), 2.0) * 0.5);\n'};
+case'grid':return{P:1,H:1,c:HZ+TM+'    vec3 pp = vs_RPOS * 6.0;\n    vec3 gg = abs(fract(pp) - 0.5);\n    float ln = 1.0 - smoothstep(0.0, 0.055, min(min(gg.x, gg.y), gg.z));\n    float pu = 0.5 + 0.5 * sin(clamp(h0, 0.0, 1.0) * 9.0 - tm * 3.14159265);\n    vec3 col = mix('+C1+' * 0.3, '+C2+', ln * (0.3 + 0.7 * pu));\n    col += '+C2+' * (ln * ln * 0.4 * pu);\n'};
+case'helix':return{P:1,H:1,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float hh = clamp(h0, 0.0, 1.0);\n    float a = ang * 2.0 + hh * 3.0 - tm * 0.4;\n    float s1 = pow(0.5 + 0.5 * sin(a * 6.2831853), 10.0);\n    float s2 = pow(0.5 + 0.5 * sin(a * 6.2831853 + 3.14159265), 10.0);\n    float b = max(s1, s2);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += vec3(1.0) * (b * b * 0.5);\n'};
+case'orbit':return{P:1,H:1,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float hh = clamp(h0, 0.0, 1.0);\n    float r = fract(hh * 4.0 - tm * 0.5 + ang * 0.15);\n    float b = pow(0.5 + 0.5 * cos(r * 6.2831853), 8.0);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += '+C2+' * (b * b * 0.5);\n'};
+case'spin':return{P:1,c:TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float s = fract(ang * 8.0 - tm * 0.4);\n    float b = smoothstep(0.0, 0.06, s) * (1.0 - smoothstep(0.10, 0.16, s));\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += '+C2+' * (b * b * 0.4);\n'};
+case'tornado':return{P:1,H:1,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float hh = clamp(h0, 0.0, 1.0);\n    float turns = 1.5 + hh * 6.0;\n    float a = ang * turns + hh * 6.0 - tm * 0.5;\n    float b = pow(0.5 + 0.5 * sin(a * 6.2831853), 8.0);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += '+C2+' * (b * b * 0.5);\n'};
+case'pulse':return{P:1,H:1,c:HZ+TM+'    float hh = clamp(h0, 0.0, 1.0);\n    float d = abs(hh - 0.5) * 2.0;\n    float r = fract(d * 2.0 - tm * 0.5);\n    float b = pow(0.5 + 0.5 * cos(r * 6.2831853), 10.0);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += '+C2+' * (b * b * 0.5);\n'};
+case'cage':return{P:1,H:1,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float hh = clamp(h0, 0.0, 1.0);\n    float av = fract(ang * 8.0 + tm * 0.1);\n    float hv = fract(hh * 6.0);\n    float v = min(av, 1.0 - av);\n    float h = min(hv, 1.0 - hv);\n    float lv = 1.0 - smoothstep(0.0, 0.045, v);\n    float lh = 1.0 - smoothstep(0.0, 0.045, h);\n    float b = max(lv, lh);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += '+C2+' * (b * b * 0.4);\n'};
+case'wrapbolt':return{P:1,pre:NZ,c:TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float n = fbm3(vs_RPOS * 4.0 + vec3(0.0, -tm * 0.4, tm * 0.2));\n    float vein = 1.0 - smoothstep(0.0, 0.06, abs(n - 0.5));\n    float sweep = 0.5 + 0.5 * sin((ang * 3.0 + tm * 0.4) * 6.2831853);\n    float b = vein * (0.4 + 0.6 * sweep);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += vec3(1.0) * (vein * vein * sweep * 0.5);\n'};
+case'vortex':return{P:1,H:1,c:HZ+TM+'    float ang = atan(vs_RPOS.z, vs_RPOS.x + 0.00001) * 0.15915494;\n    float hh = clamp(h0, 0.0, 1.0);\n    float a = ang * 3.0 - hh * 5.0 + tm * 0.4;\n    float b = pow(0.5 + 0.5 * sin(a * 6.2831853), 10.0);\n    vec3 col = mix('+C1+', '+C2+', b);\n    col += '+C2+' * (b * b * 0.5);\n'}}
+return null}
+function genEff(L,g,E3){
+if(L.eff==='keep')return null;
+const v3=a=>'vec3('+a.map(fl).join(', ')+')',C1=v3(L.c1),C2=v3(L.c2),P=L.period;
+const hn='(vs_HEIGHT - ('+fl(g.offset)+')) * '+fl(1/g.height);
+const nw=genNew(L.eff,P,hn,C1,C2,E3);if(nw)return{c:nw.c,H:!!nw.H,pre:nw.pre,P:!!nw.P,af:!!nw.af};
+let c='',H=false;
+if(L.eff==='fade')c='    float f = 0.5 + 0.5 * sin(_Time.y * '+fl(TAU/P)+');\n';
+else if(L.eff==='blink')c='    float f = step(0.0, sin(_Time.y * '+fl(TAU/P)+'));\n';
+else if(L.eff==='scroll'){H=true;c='    float f = 0.5 + 0.5 * sin('+fl(TAU)+' * ('+hn+' + _Time.y * '+fl(1/P)+'));\n'}
+else{H=true;const up=L.eff==='up';
+c='    float q = _Time.y * '+fl(2/P)+';\n'+
+'    float h = clamp('+hn+', 0.0, 1.0);\n'+(up?'    h = 1.0 - h;\n':'')+
+'    float e = 1.5 - fract(q) * 2.0;\n'+
+'    float m = smoothstep(e - 0.5, e + 0.5, h);\n'+
+'    float f = mix(m, 1.0 - m, mod(floor(q), 2.0));\n'}
+c+='    vec3 col = mix('+C1+', '+C2+', f);\n';
+return{c,H}}
+function gen(L,g,U,E3,hasCam){
+const ex=L.opMin<1||L.opMax<1,G=L.gl>0||L.rim>0;
+if(L.eff==='keep'&&!ex&&!G)return null;
+const r=L.eff==='keep'?{c:'    vec3 col = '+U+'.xyz;\n',H:false}:genEff(L,g,E3);
+r.G=G;r.cam=!!hasCam;const w=fl(TAU/L.period);
+if(G){const gc='vec3('+L.gc.map(fl).join(', ')+')';
+let q='    vec3 cn = cross(dFdx(vs_WPOS), dFdy(vs_WPOS));\n    vec3 wn = cn * inversesqrt(max(dot(cn, cn), 0.000000000001));\n    vec3 vv = '+(hasCam?'normalize(vs_VIEW)':'vec3(0.0, 0.0, 1.0)')+';\n';
+if(L.rim>0)q+='    col += '+gc+' * (pow(1.0 - abs(dot(wn, vv)), 2.5) * '+fl(L.rim*1.2)+');\n';
+if(L.gl>0)q+='    vec3 lg = normalize(vec3(sin(_Time.y * '+w+'), 0.8, cos(_Time.y * '+w+')));\n    col += '+gc+' * (pow(abs(dot(wn, normalize(lg + vv))), 40.0) * '+fl(L.gl*1.5)+');\n';
+r.c+=E3?q:'#ifdef GL_OES_standard_derivatives\n'+q+'#endif\n'}
+if(ex)r.al=L.opMin===L.opMax?fl(L.opMax):'mix('+fl(L.opMin)+', '+fl(L.opMax)+', 0.5 + 0.5 * sin(_Time.y * '+w+'))';
+return r}
+function patchChunk(ch,U,L,g){
+const M='void main()\n{\n';
+const s=lat(ch),k=s.indexOf('#ifdef VERTEX'),ol=new DataView(ch.buffer,ch.byteOffset).getUint32(k-4,true);
+const body=s.substr(k,ol),fi=body.indexOf('#ifdef FRAGMENT');let V=body.slice(0,fi),F=body.slice(fi);
+const E3=F.includes('#version 300 es');if(!E3&&!F.includes('#version 100'))throw new Error('Kiểu GLSL này chưa được hỗ trợ (không phải GLES2/GLES3).');
+if(/\b_Time\b/.test(F))throw new Error('File này đã bị sửa rồi. Hãy dùng file dump gốc.');
+const r=gen(L,g,U,E3,V.includes('uniform \tvec3 _WorldSpaceCameraPos;'));if(!r)return ch;
+const A='uniform \tmediump vec4 '+U+';\n';if(!F.includes(A))throw new Error('Không thấy '+U+'. Hãy dùng file dump gốc.');
+const FI=E3?'in highp ':'varying highp ',VO=E3?'out highp ':'varying highp ';
+F=F.replace(A,()=>A+'uniform \thighp vec4 _Time;\n'+(r.H?FI+'float vs_HEIGHT;\n':'')+(r.G?FI+'vec3 vs_WPOS;\n'+(r.cam?FI+'vec3 vs_VIEW;\n':''):'')+(r.P?FI+'vec3 vs_RPOS;\n':''));
+if(r.G&&!E3)F=F.replace('#version 100\n',()=>'#version 100\n#extension GL_OES_standard_derivatives : enable\n');
+if(r.pre){if(F.split(M).length!==2)throw new Error('Fragment không đúng mẫu.');F=F.replace(M,()=>r.pre+M)}
+const B1='    SV_Target0 = '+U+';\n',B2='    SV_Target0.xyz = '+U+'.xyz;\n';
+if(F.split(B1).length===2)F=F.replace(B1,()=>r.c+'    SV_Target0.xyz = col;\n    SV_Target0.w = '+U+'.w'+(r.al?' * ('+r.al+')':'')+(r.af?' * af':'')+';\n');
+else if(F.split(B2).length===2)F=F.replace(B2,()=>r.c+'    SV_Target0.xyz = col;\n');
+else throw new Error('Không thấy dòng xuất màu của '+U+'. Hãy dùng file dump gốc.');
+if(r.H||r.G||r.P){
+if(V.split(M).length!==2||!V.includes('hlslcc_mtx4x4unity_ObjectToWorld[4]')||!V.includes('in_POSITION0'))throw new Error('Vertex shader không đúng mẫu.');
+let dc='',as='';
+if(r.H){dc+=VO+'float vs_HEIGHT;\n';as+='    vs_HEIGHT = dot(vec3(hlslcc_mtx4x4unity_ObjectToWorld[0].y, hlslcc_mtx4x4unity_ObjectToWorld[1].y, hlslcc_mtx4x4unity_ObjectToWorld[2].y), in_POSITION0.xyz);\n'}
+if(r.G){dc+=VO+'vec3 vs_WPOS;\n'+(r.cam?VO+'vec3 vs_VIEW;\n':'');
+as+='    vs_WPOS = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_POSITION0.xxx + hlslcc_mtx4x4unity_ObjectToWorld[1].xyz * in_POSITION0.yyy + hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_POSITION0.zzz + hlslcc_mtx4x4unity_ObjectToWorld[3].xyz;\n'+(r.cam?'    vs_VIEW = _WorldSpaceCameraPos - vs_WPOS;\n':'');}
+if(r.P){dc+=VO+'vec3 vs_RPOS;\n';as+='    vs_RPOS = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_POSITION0.xxx + hlslcc_mtx4x4unity_ObjectToWorld[1].xyz * in_POSITION0.yyy + hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_POSITION0.zzz;\n'}
+V=V.replace(M,()=>dc+M+as)}
+let nb=V+F;nb=nb.slice(0,nb.lastIndexOf('#endif\n'));while((nb.length+7)%8)nb+='\n';nb+='#endif\n';
+return Uint8Array.from([...ch.slice(0,k-4),...u32(nb.length),...unlat(nb),...ch.slice(ch.length-8)])}
+function parseDump(src){
+const nl=src.includes('\r\n')?'\r\n':'\n';const t=src.replace(/\r\n/g,'\n');
+const bi=t.indexOf(' 0 vector compressedBlob\n');if(bi<0)throw new Error('Không thấy compressedBlob. Đây có đúng là file dump shader không?');
+const pm=t.match(/vector platforms\n\s+1 Array Array \((\d+) items\)/);if(pm&&pm[1]!=='1')throw new Error('Dump có '+pm[1]+' nền tảng, công cụ chỉ hỗ trợ 1.');
+const nums=[];const re=/UInt8 data = (\d+)/g;const tail=t.slice(bi);let m;while((m=re.exec(tail)))nums.push(+m[1]);
+const dec=lz4dec(Uint8Array.from(nums));const dv=new DataView(dec.buffer);const n=dv.getUint32(0,true);
+if(n<1||n>64)throw new Error('Blob không đúng định dạng.');
+const ch=[];for(let i=0;i<n;i++){const off=dv.getUint32(4+i*12,true),len=dv.getUint32(8+i*12,true);if(off+len>dec.length)throw new Error('Blob không đúng định dạng.');ch.push(dec.slice(off,off+len))}
+const prog=ch.map(c=>{const s=lat(c),f=s.indexOf('#ifdef FRAGMENT');if(s.indexOf('#ifdef VERTEX')<0||f<0)return null;
+const F=s.slice(f),U=F.includes('_XRayColor')?'_XRayColor':F.includes('_OutLineColor')?'_OutLineColor':null;
+return U?{U,es:F.includes('#version 300 es')?'GLES3':F.includes('#version 100')?'GLES2':'?'}:null});
+return{nl,t,ch,prog}}
+function inspect(src){const d=parseDump(src),ps=d.prog.filter(Boolean);
+if(!ps.length)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
+const es=[...new Set(ps.map(p=>p.es))].join('/');
+return es+(es==='GLES2'?' (FF TH)':es==='GLES3'?' (FF Max)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
+function build(src,cfg){
+const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;
+prog.forEach((p,i)=>{if(!p)return;ch[i]=patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,cfg.g);cnt++});
+if(!cnt)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
+const hd=new Uint8Array(4+n*12);new DataView(hd.buffer).setUint32(0,n,true);let pos=hd.length;
+ch.forEach((c,i)=>{const d=new DataView(hd.buffer);d.setUint32(4+i*12,pos,true);d.setUint32(8+i*12,c.length,true);pos+=c.length});
+const nd=new Uint8Array(pos);nd.set(hd,0);let p=hd.length;for(const c of ch){nd.set(c,p);p+=c.length}
+const comp=lz4enc(nd);
+let r=t.replace(/0 SerializedProperty data\n(?:(?!0 SerializedProperty data)[\s\S])*/g,block=>{
+if(!block.includes('1 string m_Name = "_OutLineWidth"'))return block;
+return block.replace(/(0 float m_DefValue\[0\] = )[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/,(_,a)=>a+fl(cfg.outlineWidth));
+});
+zwritePatched=false;
+r=r.replace(/ZWrite[ \t]+On\b/gi,()=>{zwritePatched=true;return'ZWrite Off'})
+ .replace(/\b(m_ZWrite|m_DepthWrite)([^\n=]*=\s*)1\b/g,(_,k,mid)=>{zwritePatched=true;return k+mid+'0'});
+r=r.replace(/(0 vector compressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+comp.length)
+.replace(/(0 vector decompressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+nd.length);
+const s0=r.indexOf(' 0 vector compressedBlob\n'),e0=r.indexOf(' 0 vector stageCounts\n');
+const L=[' 0 vector compressedBlob','  1 Array Array ('+comp.length+' items)','   0 int size = '+comp.length];
+for(let i=0;i<comp.length;i++){L.push('   ['+i+']');L.push('    0 UInt8 data = '+comp[i])}
+r=r.slice(0,s0)+L.join('\n')+'\n'+r.slice(e0);
+return r.replace(/\n/g,nl)}
+return{inspect,build,get zwrite(){return zwritePatched}};
+})();
+const sh={ok:false,text:'',orig:'',err:'',info:''};
+const SHEFF=[['keep','Giữ nguyên'],['blink','Nháy cứng'],['fade','Chuyển mượt'],['rainbow','Cầu vồng'],['hologram','Hologram'],['electric','Điện giật'],['plasma','Plasma'],['radar','Radar'],['spiral','Xoắn ốc'],['voronoi','Tinh thể']];
+const SHHINT={keep:'',blink:'',fade:'',rainbow:'',hologram:'',electric:'',plasma:'',radar:'',spiral:'',voronoi:''};
+const SHLAY=[{k:'in',n:'Trong',e:'rainbow',a:'#0000ff',b:'#00ff00',p:4,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'},{k:'out',n:'Viền',e:'rainbow',a:'#ff0000',b:'#ffff00',p:2,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'}];
+$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
+const shv=id=>$(id).value,shhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),shnum=(id,d,lo,hi)=>{const v=parseFloat(shv(id));return Math.min(hi,Math.max(lo,isFinite(v)?v:d))};
+const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'+k+'b')),period:shnum('s1'+k+'p',2,.2,60),opMin:shnum('s1'+k+'o',100,5,100)/100,opMax:shnum('s1'+k+'o',100,5,100)/100,gl:shnum('s1'+k+'gl',0,0,3),rim:shnum('s1'+k+'rim',0,0,3),gc:shhex(shv('s1'+k+'gc'))});
+const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:1,offset:0,soft:.5}});
+const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||''});shHint();
+function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
+$('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await f.text();$('shname1').textContent=f.name;
+ try{sh.info=SH.inspect(sh.orig);shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
+ catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shstatus1').textContent='Không đọc được shader: '+x.message}};
+$('shlayers1').addEventListener('input',e=>{shHint();shRebuild()});
+$('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
+$('sow1').oninput=()=>{$('sown1').value=$('sow1').value;shRebuild()};
+$('sown1').oninput=()=>{$('sow1').value=$('sown1').value;shRebuild()};
+const TAU=6.2831853,shcl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=shcl((x-a)/(b-a));return t*t*(3-2*t)},frc=x=>x-Math.floor(x),hs=(x,y)=>frc(Math.sin(x*12.9898+y*78.233)*43758.5453),mx=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f),W3=[1,1,1];
+const shfx=(L,h,T)=>{const P=L.period,k=1/P,A=L.c1,B=L.c2;switch(L.eff){
+case'rainbow':{const hu=h+T*k;return[0,4,2].map(o=>shcl(Math.abs((((hu*6+o)%6)+6)%6-3)-1))}
+default:return null}};
+const N3=new Set(['voronoi','spiral','hologram','electric','plasma','radar']);
+const h3=(x,y,z)=>frc(Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453),lp=(a,b,t)=>a+(b-a)*t;
+function nz3(x,y,z){const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);let fx=x-ix,fy=y-iy,fz=z-iz;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);
+const a=lp(lp(h3(ix,iy,iz),h3(ix+1,iy,iz),fx),lp(h3(ix,iy+1,iz),h3(ix+1,iy+1,iz),fx),fy),b=lp(lp(h3(ix,iy,iz+1),h3(ix+1,iy,iz+1),fx),lp(h3(ix,iy+1,iz+1),h3(ix+1,iy+1,iz+1),fx),fy);return lp(a,b,fz)}
+const fb3=(x,y,z)=>.5*nz3(x,y,z)+.3*nz3(x*2.1,y*2.1,z*2.1)+.2*nz3(x*4.3,y*4.3,z*4.3);
+const shfx3=(L,x,y,z,T)=>{const A=L.c1,B=L.c2,tm=T*2/L.period;let c=null,af=1;
+if(L.eff==='voronoi'){const ang=Math.atan2(z,x+1e-5)/TAU+.5,px=ang*6,py=shcl(y/2)*6,ix=Math.floor(px),iy=Math.floor(py),fx2=px-ix,fy=py-iy;let f1=8,f2=8;
+for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){const ox=.5+.5*Math.sin(tm*Math.PI+TAU*h3(ix+xx,iy+yy,3)),oy=.5+.5*Math.sin(tm*Math.PI+TAU*h3(ix+xx,iy+yy,7)),d=Math.hypot(xx+ox-fx2,yy+oy-fy);if(d<f1){f2=f1;f1=d}else if(d<f2)f2=d}
+const e=1-ss(0,.10,f2-f1);c=mx(A,B,e).map((v,k)=>v+B[k]*e*e*.6)}
+else if(L.eff==='spiral'){const ang=Math.atan2(z,x+1e-5)/TAU,hh=shcl(y/2),s=frc(ang*2+hh*1.6-tm*.5),ff=ss(0,.12,s)*(1-ss(.40,.55,s)),gw=Math.pow(1-ss(0,.06,s),2)*.5;c=mx(A,B,ff).map((v,k)=>v+B[k]*gw)}
+else if(L.eff==='hologram'){const scan=.5+.5*Math.sin(y*70+T*TAU/L.period*2),fl=.8+.2*Math.sin(T*31)*Math.sin(T*17),bar=h3(Math.floor(y*12),Math.floor(T*6),3)>.965?.65:0;c=mx(A,B,scan*.45).map((v,k)=>(v+bar)*fl)}
+else if(L.eff==='electric'){const n=fb3(x*4,y*3,T*.35),ln=1-ss(0,.06,Math.abs(n-.5));c=mx(A,B,ln).map((v,k)=>v+ln*ln*.35)}
+else if(L.eff==='plasma'){const pl=Math.sin(x*6+T*2)+Math.sin(y*5-T*1.4)+Math.sin((x+y)*4+T*2.6),f=.5+.5*Math.sin(pl*1.6);c=mx(A,B,f)}
+else if(L.eff==='radar'){const ang=Math.atan2(z,x+1e-5),sw=frc(T*2/L.period)*TAU,dif=((ang-sw+Math.PI)%TAU+TAU)%TAU-Math.PI,beam=Math.pow(1-Math.abs(dif)/Math.PI,6),lead=Math.exp(-Math.abs(dif)*10),ring=ss(.86,1,.5+.5*Math.sin(y*27-T*3));c=mx(A.map(v=>v*.6),B,beam*.85).map((v,k)=>v+lead*.7+B[k]*ring*.25)}
+if(c){c.push(af);return c}return null};
+const shShade=(L,h,T)=>{const X=shfx(L,h,T);if(X)return X;const P=L.period;let f;if(L.eff==='fade')f=.5+.5*Math.sin(T*TAU/P);else if(L.eff==='blink')f=Math.sin(T*TAU/P)>=0?1:0;else f=.5+.5*Math.sin(T*TAU/P);return L.c1.map((v,i)=>v+(L.c2[i]-v)*f)};
+const cx=$('shcv1').getContext('2d'),IM=cx.createImageData(120,240);
+(function loop(ms){const c=shCfg(),T=ms/1000,W=120,Hh=240,B=Math.min(45,Math.round(c.outlineWidth*(8/3))),D=IM.data,R={in:[],out:[]},P={},Q={in:[],out:[]};
+if((N3.has(c.in.eff)||N3.has(c.out.eff))&&ms-(loop.t||-1e9)<120){requestAnimationFrame(loop);return}loop.t=ms;
+for(const n of['in','out']){const L=c[n];for(let y=0;y<Hh;y++)R[n][y]=L.eff==='keep'?[.53,.53,.53]:N3.has(L.eff)?null:shShade(L,1-y/(Hh-1),T);
+const a=T*TAU/L.period,lx=Math.sin(a),ly=.8,lz=Math.cos(a),ln=Math.hypot(lx,ly,lz);
+P[n]={al:L.opMin===L.opMax?L.opMax:L.opMin+(L.opMax-L.opMin)*(.5+.5*Math.sin(a)),lx:lx/ln,ly:ly/ln,lz:lz/ln,gl:L.gl,rim:L.rim,gc:L.gc}}
+for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){
+const n=(x<B||x>=W-B||y<B||y>=Hh-B)?'out':'in',L=c[n],q=P[n];let col,af=1;
+if(N3.has(L.eff)){const bx=x>>2,by=y>>2,ky=by*30+bx;let v=Q[n][ky];if(!v){const u=(bx*4+2)/(W-1)*2-1;v=Q[n][ky]=shfx3(L,u*.35,2*(1-(by*4+2)/(Hh-1)),Math.sqrt(Math.max(0,1-u*u))*.15,T)}col=v.slice(0,3);af=v[3]}else col=R[n][y].slice();
+if(q.gl>0||q.rim>0){const nx=(x/(W-1))*2-1,nz=Math.sqrt(Math.max(0,1-nx*nx));let add=0;
+ if(q.rim>0)add+=Math.pow(1-nz,2.5)*q.rim*1.2;
+ if(q.gl>0)add+=Math.pow(Math.abs(nx*q.lx+nz*q.lz+q.ly*.15),40)*q.gl*1.5;
+ for(let k=0;k<3;k++)col[k]+=q.gc[k]*add}
+let bg=((x>>3)+(y>>3))&1?.78:.55;
+const o=(y*W+x)*4,al=q.al*af;for(let k=0;k<3;k++)D[o+k]=(shcl(col[k])*al+bg*(1-al))*255;D[o+3]=255}
+cx.putImageData(IM,0,0);requestAnimationFrame(loop)})(0);
+checkDup();
+}
+</script></body></html>
