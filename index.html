@@ -520,15 +520,15 @@ const bi=t.indexOf(' 0 vector compressedBlob\n');if(bi<0)throw new Error('Không
 const pm=t.match(/vector platforms\n\s+1 Array Array \((\d+) items\)[\s\S]*?\[0\]\s+0 unsigned int data = (\d+)/);
 if(pm&&pm[1]!=='1')throw new Error('Dump có '+pm[1]+' nền tảng; bản này chỉ xử lý từng nền tảng một.');
 const platform=pm?Number(pm[2]):-1;
-const nums=[];const re=/UInt8 data = (\d+)/g;const tail=t.slice(bi);let m;while((m=re.exec(tail)))nums.push(+m[1]);
-if(platform===14){if(!nums.length)throw new Error('Metal dump không có dữ liệu compressedBlob.');return{nl,t,ch:[],prog:[],platform,metal:true}}
+const nums=[];const re=/UInt8 data = (\d+)/g;const tail=t.slice(bi,t.indexOf(' 0 vector stageCounts\n',bi));let m;while((m=re.exec(tail)))nums.push(+m[1]);
+if(!nums.length)throw new Error('Không có dữ liệu compressedBlob.');
 const dec=lz4dec(Uint8Array.from(nums));const dv=new DataView(dec.buffer);const n=dv.getUint32(0,true);
 if(n<1||n>64)throw new Error('Blob không đúng định dạng.');
 const ch=[];for(let i=0;i<n;i++){const off=dv.getUint32(4+i*12,true),len=dv.getUint32(8+i*12,true);if(off+len>dec.length)throw new Error('Blob không đúng định dạng.');ch.push(dec.slice(off,off+len))}
 const prog=ch.map(c=>{const s=lat(c),f=s.indexOf('#ifdef FRAGMENT');if(s.indexOf('#ifdef VERTEX')<0||f<0)return null;
 const F=s.slice(f),U=F.includes('_XRayColor')?'_XRayColor':F.includes('_OutLineColor')?'_OutLineColor':null;
 return U?{U,es:F.includes('#version 300 es')?'GLES3':F.includes('#version 100')?'GLES2':'?'}:null});
-return{nl,t,ch,prog,platform,metal:false}}
+return{nl,t,ch,prog,platform,metal:platform===14}}
 function patchMetalProperties(t,cfg){
 const values={_XRayColor:[...cfg.in.c1,cfg.in.opMax],_OutLineColor:[...cfg.out.c1,cfg.out.opMax],_OutLineWidth:[cfg.outlineWidth]};
 let seen=new Set();
@@ -542,19 +542,64 @@ for(let i=0;i<parts.length;i++){
 for(const name of Object.keys(values))if(!seen.has(name))throw new Error('Metal dump thiếu thuộc tính '+name+'.');
 return parts.join('');
 }
-function inspect(src){const d=parseDump(src);if(d.metal)return 'Metal (iOS) · chỉnh giá trị mặc định màu/alpha/độ dày viền; giữ nguyên mã Metal';const ps=d.prog.filter(Boolean);
+function metalEffectCode(L, colorName){
+ const a=L.c1.map(fl).join(', '),b=L.c2.map(fl).join(', '),scale=fl(Math.max(.002,1/Math.max(.2,L.period||1)));
+ const base='float3 c1 = float3(FGlobals.'+colorName+'.xyz);\n    float3 c2 = float3('+b+');\n    float2 uv = fragCoord.xy * '+scale+';\n    float2 cell = floor(fragCoord.xy / 8.0);\n    float h = fract(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);\n    float3 col = c1;\n';
+ let fx='';
+ switch(L.eff){
+ case'keep': break;
+ case'blink': fx='    float f = step(0.5, fract((floor(fragCoord.x / 12.0) + floor(fragCoord.y / 12.0)) * 0.5));\n    col = mix(c1, c2, f);\n'; break;
+ case'fade': fx='    float f = smoothstep(0.0, 1.0, fract(uv.x * 0.15 + uv.y * 0.05));\n    col = mix(c1, c2, f);\n'; break;
+ case'rainbow': fx='    col = 0.5 + 0.5 * cos(6.2831853 * (uv.x * 0.12 + float3(0.0, 0.3333333, 0.6666667)));\n    col *= mix(float3(0.65), float3(1.0), 0.5 + 0.5 * sin(uv.y * 0.3));\n'; break;
+ case'hologram': fx='    float scan = 0.5 + 0.5 * sin(fragCoord.y * 0.22);\n    float band = step(0.94, fract(fragCoord.y * 0.025));\n    col = mix(c1, c2, scan * 0.45);\n    col = mix(col, float3(1.0), band * 0.25);\n'; break;
+ case'electric': fx='    float streak = 1.0 - smoothstep(0.0, 0.12, abs(fract(uv.x * 0.22 + h * 0.35) - 0.5));\n    float noise = fract(sin(dot(floor(fragCoord.xy / 3.0), float2(91.7, 27.3))) * 15731.7);\n    float f = clamp(streak * step(0.38, noise), 0.0, 1.0);\n    col = mix(c1, c2, f);\n    col = mix(col, float3(1.0), f * 0.45);\n'; break;
+ case'plasma': fx='    float v = sin(uv.x * 2.8) + sin(uv.y * 2.1) + sin((uv.x + uv.y) * 1.7);\n    col = mix(c1, c2, 0.5 + 0.5 * sin(v * 1.4));\n'; break;
+ case'radar': fx='    float ang = atan2(fragCoord.y - 256.0, fragCoord.x - 256.0);\n    float beam = pow(max(0.0, 1.0 - abs(ang) / 3.14159265), 5.0);\n    float ring = 0.5 + 0.5 * sin(length(fragCoord.xy - float2(256.0)) * 0.06);\n    col = mix(c1, c2, max(beam, ring * 0.22));\n'; break;
+ case'spiral': fx='    float2 q = fragCoord.xy - float2(256.0);\n    float a = atan2(q.y, q.x);\n    float f = 0.5 + 0.5 * sin(length(q) * 0.035 + a * 5.0);\n    col = mix(c1, c2, f);\n'; break;
+ case'voronoi': fx='    float2 q = fragCoord.xy / 28.0;\n    float2 id = floor(q);\n    float2 gv = fract(q);\n    float d = 1.0;\n    for (int y = -1; y <= 1; ++y) { for (int x = -1; x <= 1; ++x) { float2 n = float2(float(x), float(y)); float2 r = n + fract(sin(float2(dot(id+n,float2(127.1,311.7)), dot(id+n,float2(269.5,183.3)))) * 43758.5453) - gv; d = min(d, length(r)); } }\n    col = mix(c1, c2, smoothstep(0.05, 0.65, d));\n'; break;
+ }
+ return base+fx;
+}
+function patchMetalChunks(ch,cfg){
+ let changed=0;
+ for(let i=0;i<ch.length;i++){
+  const raw=ch[i],s=lat(raw),mark='xlatMtlMain\0',mi=s.indexOf(mark);
+  if(mi<0)continue;
+  const start=mi+mark.length,end=s.indexOf('\0',start);if(end<0)continue;
+  let src=s.slice(start,end);if(!src.includes('fragment Mtl_FragmentOut xlatMtlMain'))continue;
+  const name=src.includes('_XRayColor')?'_XRayColor':src.includes('_OutLineColor')?'_OutLineColor':null;if(!name)continue;
+  const L=name==='_XRayColor'?cfg.in:cfg.out;
+  src=src.replace(/(Mtl_FragmentIn input \[\[ stage_in \]\]\s*)\)/,'$1,\n    float4 fragCoord [[position]])');
+  if(!src.includes('float4 fragCoord [[position]]'))src=src.replace(/(constant FGlobals_Type& FGlobals \[\[ buffer\(0\) \]\]\s*)\)/,'$1,\n    float4 fragCoord [[position]])');
+  if(!src.includes('float4 fragCoord [[position]]'))throw new Error('Metal: không thêm được tọa độ màn hình cho '+name+'.');
+  const code=metalEffectCode(L,name);
+  const full=new RegExp('output\.SV_Target0 = FGlobals\.'+name+';');
+  const xyz=new RegExp('output\.SV_Target0\.xyz = FGlobals\.'+name+'\.xyz;');
+  if(full.test(src))src=src.replace(full,code+'    output.SV_Target0.xyz = half3(col);\n    output.SV_Target0.w = FGlobals.'+name+'.w;');
+  else if(xyz.test(src))src=src.replace(xyz,code+'    output.SV_Target0.xyz = half3(col);');
+  else throw new Error('Metal: không tìm thấy điểm xuất màu của '+name+'.');
+  const enc=new TextEncoder().encode(src);const before=raw.slice(0,start),after=raw.slice(end);const joined=new Uint8Array(before.length+enc.length+after.length);joined.set(before);joined.set(enc,before.length);joined.set(after,before.length+enc.length);ch[i]=joined;changed++;
+ }
+ if(changed!==4)throw new Error('Metal: cần 4 fragment chunk (tìm thấy '+changed+'). Không ghi file để tránh shader lỗi.');
+}
+function serializeBlob(t,nl,ch){
+ const n=ch.length,hd=new Uint8Array(4+n*12);new DataView(hd.buffer).setUint32(0,n,true);let pos=hd.length;
+ ch.forEach((c,i)=>{const d=new DataView(hd.buffer);d.setUint32(4+i*12,pos,true);d.setUint32(8+i*12,c.length,true);pos+=c.length});
+ const nd=new Uint8Array(pos);nd.set(hd);let p=hd.length;for(const c of ch){nd.set(c,p);p+=c.length}const comp=lz4enc(nd);
+ let r=t.replace(/(0 vector compressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+comp.length).replace(/(0 vector decompressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+nd.length);
+ const s0=r.indexOf(' 0 vector compressedBlob\n'),e0=r.indexOf(' 0 vector stageCounts\n');if(s0<0||e0<0)throw new Error('Không tìm thấy vùng compressedBlob/stageCounts để ghi lại.');
+ const L=[' 0 vector compressedBlob','  1 Array Array ('+comp.length+' items)','   0 int size = '+comp.length];for(let i=0;i<comp.length;i++){L.push('   ['+i+']');L.push('    0 UInt8 data = '+comp[i])}
+ return r.slice(0,s0)+L.join('\n')+'\n'+r.slice(e0).replace(/\n/g,nl);
+}
+function inspect(src){const d=parseDump(src);if(d.metal)return 'Metal (iOS) · chỉnh màu, alpha, độ dày viền và họa tiết màn hình tĩnh cho lớp trong/viền';const ps=d.prog.filter(Boolean);
 if(!ps.length)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
 const es=[...new Set(ps.map(p=>p.es))].join('/');
 return es+(es==='GLES2'?' (FF TH)':es==='GLES3'?' (FF Max)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
 function build(src,cfg){
-const parsed=parseDump(src);if(parsed.metal)return patchMetalProperties(parsed.t,cfg).replace(/\n/g,parsed.nl);
+const parsed=parseDump(src);if(parsed.metal){const t=patchMetalProperties(parsed.t,cfg);patchMetalChunks(parsed.ch,cfg);return serializeBlob(t,parsed.nl,parsed.ch)}
 const{nl,t,ch,prog}=parsed;const n=ch.length;let cnt=0;
 prog.forEach((p,i)=>{if(!p)return;ch[i]=patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,cfg.g);cnt++});
 if(!cnt)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
-const hd=new Uint8Array(4+n*12);new DataView(hd.buffer).setUint32(0,n,true);let pos=hd.length;
-ch.forEach((c,i)=>{const d=new DataView(hd.buffer);d.setUint32(4+i*12,pos,true);d.setUint32(8+i*12,c.length,true);pos+=c.length});
-const nd=new Uint8Array(pos);nd.set(hd,0);let p=hd.length;for(const c of ch){nd.set(c,p);p+=c.length}
-const comp=lz4enc(nd);
 let r=t.replace(/0 SerializedProperty data\n(?:(?!0 SerializedProperty data)[\s\S])*/g,block=>{
 if(!block.includes('1 string m_Name = "_OutLineWidth"'))return block;
 return block.replace(/(0 float m_DefValue\[0\] = )[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/,(_,a)=>a+fl(cfg.outlineWidth));
@@ -562,26 +607,20 @@ return block.replace(/(0 float m_DefValue\[0\] = )[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE
 zwritePatched=false;
 r=r.replace(/ZWrite[ \t]+On\b/gi,()=>{zwritePatched=true;return'ZWrite Off'})
  .replace(/\b(m_ZWrite|m_DepthWrite)([^\n=]*=\s*)1\b/g,(_,k,mid)=>{zwritePatched=true;return k+mid+'0'});
-r=r.replace(/(0 vector compressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+comp.length)
-.replace(/(0 vector decompressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+nd.length);
-const s0=r.indexOf(' 0 vector compressedBlob\n'),e0=r.indexOf(' 0 vector stageCounts\n');
-const L=[' 0 vector compressedBlob','  1 Array Array ('+comp.length+' items)','   0 int size = '+comp.length];
-for(let i=0;i<comp.length;i++){L.push('   ['+i+']');L.push('    0 UInt8 data = '+comp[i])}
-r=r.slice(0,s0)+L.join('\n')+'\n'+r.slice(e0);
-return r.replace(/\n/g,nl)}
+return serializeBlob(r,nl,ch)}
 return{inspect,build,platform:src=>parseDump(src).platform,get zwrite(){return zwritePatched}};
 })();
 const sh={ok:false,text:'',orig:'',err:'',info:'',metal:false};
 const SHEFF=[['keep','Giữ nguyên'],['blink','Nháy cứng'],['fade','Chuyển mượt'],['rainbow','Cầu vồng'],['hologram','Hologram'],['electric','Điện giật'],['plasma','Plasma'],['radar','Radar'],['spiral','Xoắn ốc'],['voronoi','Tinh thể']];
 const SHHINT={keep:'',blink:'',fade:'',rainbow:'',hologram:'',electric:'',plasma:'',radar:'',spiral:'',voronoi:''};
 const SHLAY=[{k:'in',n:'Trong',e:'rainbow',a:'#0000ff',b:'#00ff00',p:4,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'},{k:'out',n:'Viền',e:'rainbow',a:'#ff0000',b:'#ffff00',p:2,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'}];
-$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
+$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label id="s1'+l.k+'plabel">Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
 const shv=id=>$(id).value,shhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),shnum=(id,d,lo,hi)=>{const v=parseFloat(shv(id));return Math.min(hi,Math.max(lo,isFinite(v)?v:d))};
 const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'+k+'b')),period:shnum('s1'+k+'p',2,.2,60),opMin:shnum('s1'+k+'o',100,5,100)/100,opMax:shnum('s1'+k+'o',100,5,100)/100,gl:shnum('s1'+k+'gl',0,0,3),rim:shnum('s1'+k+'rim',0,0,3),gc:shhex(shv('s1'+k+'gc'))});
 const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:1,offset:0,soft:.5}});
 const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||''});shHint();
-function setMetalUI(on){sh.metal=on;SHLAY.forEach(l=>{const ids=['s1'+l.k+'e','s1'+l.k+'b','s1'+l.k+'p','s1'+l.k+'gl','s1'+l.k+'rim','s1'+l.k+'gc'];ids.forEach(id=>$(id).disabled=on);if(on)$( 's1'+l.k+'e').value='keep';});$('shstatus1').textContent=on?'Metal iOS: chỉ áp dụng Màu 1, độ đục, độ dày viền vào giá trị mặc định. Hiệu ứng động/GLSL không được ghi vào mã Metal.':'';}
-function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent=sh.metal?'Đã cập nhật thuộc tính mặc định Metal. Mã Metal gốc được giữ nguyên; hiệu ứng động không được biên dịch lại.':'Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
+function setMetalUI(on){sh.metal=on;SHLAY.forEach(l=>{['s1'+l.k+'gl','s1'+l.k+'rim','s1'+l.k+'gc'].forEach(id=>$(id).disabled=on);['s1'+l.k+'e','s1'+l.k+'b','s1'+l.k+'p'].forEach(id=>$(id).disabled=false);const pl=$('s1'+l.k+'plabel');if(pl)pl.textContent=on?'Mật độ họa tiết':'Chu kỳ (s)';});$('shstatus1').textContent=on?'Metal iOS: chỉnh họa tiết tĩnh theo tọa độ màn hình, Màu 1/2, alpha và độ dày viền. Shader gốc không có dữ liệu thời gian nên chưa thể tạo animation thật.':' ';}
+function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent=sh.metal?'Đã cập nhật màu và mã họa tiết Metal cho 4 fragment chunk. Các họa tiết hiện là tĩnh; chưa có animation theo thời gian.':'Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
 $('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await f.text();$('shname1').textContent=f.name;
  try{sh.info=SH.inspect(sh.orig);setMetalUI(sh.info.startsWith('Metal'));shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
  catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shstatus1').textContent='Không đọc được shader: '+x.message}};
