@@ -93,6 +93,8 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
     <div id="shlayers1"></div>
     <label>Độ dày viền</label>
     <div class="owrow"><input id="sow1" type="range" min="0" max="20" step="0.1" value="3"><input id="sown1" type="number" min="0" max="20" step="0.1" value="3"></div>
+    <label>Chiều cao nhân vật</label>
+    <div class="owrow"><input id="shh1" type="number" min="0.5" max="5" step="0.1" value="2"></div>
     <canvas id="shcv1" width="120" height="240"></canvas>
     <small id="shstatus1"></small>
    </div>
@@ -561,7 +563,7 @@ const vlist=r=>{const V=[];if(r.H)V.push('vs_HEIGHT');if(r.G){V.push('vs_WPOS');
 const vty=v=>v==='vs_HEIGHT'?'float':'float3';
 function mhead(ch){const s=lat(ch),k=s.indexOf('\xfe\xca\x0d\xf0'),a=s.indexOf('#include',k);
 const ob=k<4?0:new DataView(ch.buffer,ch.byteOffset).getUint32(k-4,true),e=k+ob;if(k<4||a<0||e<=a||e>ch.length||!s.slice(a,e).endsWith('}\n'))throw new Error('Shader Metal không đúng mẫu.');return{k,a,e,m:s.slice(a,e)}}
-function mjoin(ch,h,m){const nb=[...ch.slice(0,h.k-4),...u32((h.a-h.k)+m.length),...ch.slice(h.k,h.a),...unlat(m),...new Array(ch.length-h.e).fill(0)];while(nb.length%4)nb.push(0);return Uint8Array.from(nb)}
+function mjoin(ch,h,m){const pd=(4-h.e%4)%4,tl=ch.slice(h.e+pd);if(ch.slice(h.e,h.e+pd).some(x=>x))throw new Error('Shader Metal không đúng mẫu.');const nb=[...ch.slice(0,h.k-4),...u32((h.a-h.k)+m.length),...ch.slice(h.k,h.a),...unlat(m)];while(nb.length%4)nb.push(0);return Uint8Array.from([...nb,...tl])}
 function patchMetal(ch,U,L,use,g){
 if(!use)return ch;const h=mhead(ch);let m=h.m;
 if(/\b_Time\b/.test(m))throw new Error('File này đã bị sửa rồi. Hãy dùng file dump gốc.');
@@ -616,7 +618,7 @@ const SHLAY=[{k:'in',n:'Trong',e:'rainbow',a:'#0000ff',b:'#00ff00',p:4,o:100,t:1
 $('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
 const shv=id=>$(id).value,shhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),shnum=(id,d,lo,hi)=>{const v=parseFloat(shv(id));return Math.min(hi,Math.max(lo,isFinite(v)?v:d))};
 const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'+k+'b')),period:shnum('s1'+k+'p',2,.2,60),opMin:shnum('s1'+k+'o',100,5,100)/100,opMax:shnum('s1'+k+'o',100,5,100)/100,gl:shnum('s1'+k+'gl',0,0,3),rim:shnum('s1'+k+'rim',0,0,3),gc:shhex(shv('s1'+k+'gc'))});
-const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:1,offset:0,soft:.5}});
+const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:shnum('shh1',2,.5,5),offset:0,soft:.5}});
 const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||''});shHint();
 function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
 $('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await f.text();$('shname1').textContent=f.name;
@@ -624,6 +626,7 @@ $('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await
  catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shstatus1').textContent='Không đọc được shader: '+x.message}};
 $('shlayers1').addEventListener('input',e=>{shHint();shRebuild()});
 $('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
+$('shh1').oninput=()=>shRebuild();
 $('sow1').oninput=()=>{$('sown1').value=$('sow1').value;shRebuild()};
 $('sown1').oninput=()=>{$('sow1').value=$('sown1').value;shRebuild()};
 const TAU=6.2831853,shcl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=shcl((x-a)/(b-a));return t*t*(3-2*t)},frc=x=>x-Math.floor(x),hs=(x,y)=>frc(Math.sin(x*12.9898+y*78.233)*43758.5453),mx=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f),W3=[1,1,1];
