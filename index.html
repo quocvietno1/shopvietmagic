@@ -533,10 +533,9 @@ if(!ps.length)throw new Error('Không thấy shader _XRayColor hoặc _OutLineCo
 const es=[...new Set(ps.map(p=>p.es))].join('/');
 return es+(es==='GLES2'?' (FF TH)':es==='GLES3'?' (FF Max)':es==='Metal'?' (FF iOS)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
 function build(src,cfg){
-const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl&&[cfg.in,cfg.out].some(L=>L.eff==='blink'||L.eff==='fade');
-if(mtl&&[cfg.in,cfg.out].some(L=>!MT.has(L.eff)))throw new Error('iOS (Metal) mới hỗ trợ: Giữ nguyên, Nháy cứng, Chuyển mượt.');
-prog.forEach((p,i)=>{if(!p)return;ch[i]=(p.mtl?patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use):patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,cfg.g));cnt++});
-if(mtl&&use)ch.forEach((c,i)=>{ch[i]=fixBlob(c)});
+const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl&&[cfg.in,cfg.out].some(L=>L.eff!=='keep'||L.opMin<1||L.opMax<1||L.gl>0||L.rim>0);
+prog.forEach((p,i)=>{if(!p)return;ch[i]=(p.mtl?patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use,cfg.g):patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,cfg.g));cnt++});
+if(mtl&&use){ch.forEach((c,i)=>{ch[i]=fixBlob(c)});ch.forEach((c,i)=>{const t=lat(c);if(t.includes('vertex Mtl_VertexOut')&&t.includes('xlatMtlMain'))ch[i]=patchMetalV(c,t.includes('_OutLineWidth')?cfg.out:cfg.in,cfg.g)})}
 if(!cnt)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
 const hd=new Uint8Array(4+n*12);new DataView(hd.buffer).setUint32(0,n,true);let pos=hd.length;
 ch.forEach((c,i)=>{const d=new DataView(hd.buffer);d.setUint32(4+i*12,pos,true);d.setUint32(8+i*12,c.length,true);pos+=c.length});
@@ -556,22 +555,40 @@ const L=[' 0 vector compressedBlob','  1 Array Array ('+comp.length+' items)',' 
 for(let i=0;i<comp.length;i++){L.push('   ['+i+']');L.push('    0 UInt8 data = '+comp[i])}
 r=r.slice(0,s0)+L.join('\n')+'\n'+r.slice(e0);
 if(mtl&&use)r=mtlText(r);return r.replace(/\n/g,nl)}
-const MT=new Set(['keep','blink','fade']);
-function patchMetal(ch,U,L,use){
-const op=L.opMax,ex=op<1;if(!use&&!ex)return ch;
-const s=lat(ch),k=s.indexOf('\xfe\xca\x0d\xf0'),a=s.indexOf('#include',k),e=s.indexOf('\0',a);
-const ob=new DataView(ch.buffer,ch.byteOffset).getUint32(k-4,true);if(k<4||a<0||e<0||k+ob!==e)throw new Error('Shader Metal không đúng mẫu.');
-let m=s.slice(a,e);if(/\b_Time\b/.test(m))throw new Error('File này đã bị sửa rồi. Hãy dùng file dump gốc.');
-const T=L.eff==='blink'||L.eff==='fade',H='    half4 '+U+';\n';
-if(use){if(!m.includes(H))throw new Error('FGlobals không đúng mẫu.');m=m.replace(H,()=>H+'    float4 _Time;\n')}
-if(T||ex){
-const v3=c=>'float3('+c.map(fl).join(', ')+')',c3=T?'mix('+v3(L.c1)+', '+v3(L.c2)+', f)':'float3(FGlobals.'+U+'.xyz)',
-pre=T?'    float tt = FGlobals._Time.y * '+fl(TAU/L.period)+';\n    float f = '+(L.eff==='blink'?'step(0.0, sin(tt))':'0.5 + 0.5 * sin(tt)')+';\n':'',
-A='    output.SV_Target0 = FGlobals.'+U+';\n',B='    output.SV_Target0.xyz = FGlobals.'+U+'.xyz;\n';
-if(m.includes(A))m=m.replace(A,()=>pre+'    output.SV_Target0 = half4(half3('+c3+'), FGlobals.'+U+'.w * half('+fl(op)+'));\n');
-else if(m.includes(B)){if(T)m=m.replace(B,()=>pre+'    output.SV_Target0.xyz = half3('+c3+');\n')}
+const MODH='inline float glmod(float x, float y)\n{\n    return x - y * floor(x / y);\n}\ninline float3 glmod(float3 x, float y)\n{\n    return x - y * floor(x / y);\n}\n';
+const mc=x=>x.replace(/\bvec([234])\b/g,'float$1').replace(/\bdFdx\b/g,'dfdx').replace(/\bdFdy\b/g,'dfdy').replace(/\binversesqrt\b/g,'rsqrt').replace(/\batan\(/g,'atan2(').replace(/\bmod\(/g,'glmod(').replace(/\bgl_FragCoord\b/g,'fragPos').replace(/\b_Time\b/g,'FGlobals._Time').replace(/\bvs_(HEIGHT|RPOS|WPOS|VIEW)\b/g,'input.vs_$1');
+const vlist=r=>{const V=[];if(r.H)V.push('vs_HEIGHT');if(r.G){V.push('vs_WPOS');if(r.cam)V.push('vs_VIEW')}if(r.P)V.push('vs_RPOS');return V};
+const vty=v=>v==='vs_HEIGHT'?'float':'float3';
+function mhead(ch){const s=lat(ch),k=s.indexOf('\xfe\xca\x0d\xf0'),a=s.indexOf('#include',k);
+const ob=k<4?0:new DataView(ch.buffer,ch.byteOffset).getUint32(k-4,true),e=k+ob;if(k<4||a<0||e<=a||e>ch.length||!s.slice(a,e).endsWith('}\n'))throw new Error('Shader Metal không đúng mẫu.');return{k,a,e,m:s.slice(a,e)}}
+function mjoin(ch,h,m){const nb=[...ch.slice(0,h.k-4),...u32((h.a-h.k)+m.length),...ch.slice(h.k,h.a),...unlat(m),...new Array(ch.length-h.e).fill(0)];while(nb.length%4)nb.push(0);return Uint8Array.from(nb)}
+function patchMetal(ch,U,L,use,g){
+if(!use)return ch;const h=mhead(ch);let m=h.m;
+if(/\b_Time\b/.test(m))throw new Error('File này đã bị sửa rồi. Hãy dùng file dump gốc.');
+const H='    half4 '+U+';\n';if(!m.includes(H))throw new Error('FGlobals không đúng mẫu.');m=m.replace(H,()=>H+'    float4 _Time;\n');
+const r=gen(L,g,'FGlobals.'+U,true,true);
+if(r){const raw=r.c+(r.pre||''),c=mc(r.c),pre=(/\bmod\(/.test(raw)?MODH:'')+(r.pre?mc(r.pre):''),V=vlist(r),ex=[];
+if(V.length){const mem=V.map(v=>'    '+vty(v)+' '+v+' [[ user('+v.replace('vs_','vs')+') ]] ;\n').join('');
+ if(m.includes('struct Mtl_FragmentIn\n{\n'))m=m.replace('struct Mtl_FragmentIn\n{\n',x=>x+mem);
+ else{if(!m.includes('struct Mtl_FragmentOut'))throw new Error('Fragment không đúng mẫu.');m=m.replace('struct Mtl_FragmentOut',()=>'struct Mtl_FragmentIn\n{\n'+mem+'};\n\nstruct Mtl_FragmentOut');ex.push('Mtl_FragmentIn input [[ stage_in ]]')}}
+if(/\bfragPos\b/.test(c+pre))ex.push('float4 fragPos [[ position ]]');
+if(ex.length){const T=')\n{\n    Mtl_FragmentOut output;\n';if(m.split(T).length!==2)throw new Error('Fragment không đúng mẫu.');m=m.replace(T,()=>',\n    '+ex.join(',\n    ')+T)}
+if(pre){const F='fragment Mtl_FragmentOut xlatMtlMain(';if(m.split(F).length!==2)throw new Error('Fragment không đúng mẫu.');m=m.replace(F,()=>pre+F)}
+const A='    output.SV_Target0 = FGlobals.'+U+';\n',B='    output.SV_Target0.xyz = FGlobals.'+U+'.xyz;\n';
+if(m.includes(A))m=m.replace(A,()=>c+'    output.SV_Target0 = half4(half3(col), half(float(FGlobals.'+U+'.w)'+(r.al?' * ('+mc(r.al)+')':'')+(r.af?' * af':'')+'));\n');
+else if(m.includes(B))m=m.replace(B,()=>c+'    output.SV_Target0.xyz = half3(col);\n');
 else throw new Error('Không thấy dòng xuất màu của '+U+'. Hãy dùng file dump gốc.')}
-const nb=[...ch.slice(0,k-4),...u32((a-k)+m.length),...ch.slice(k,a),...unlat(m),...new Array(ch.length-e).fill(0)];while(nb.length%4)nb.push(0);return Uint8Array.from(nb)}
+return mjoin(ch,h,m)}
+function patchMetalV(ch,L,g){
+const r=gen(L,g,'U',true,true),V=r?vlist(r):[];if(!V.length)return ch;const h=mhead(ch);let m=h.m;
+if(r.cam&&!m.includes('_WorldSpaceCameraPos'))throw new Error('Vertex Metal thiếu _WorldSpaceCameraPos.');
+const OP='    float4 mtl_Position [[ position, invariant ]];\n',OO='    Mtl_VertexOut output;\n';
+if(!m.includes(OP)||m.split(OO).length!==2)throw new Error('Vertex Metal không đúng mẫu.');
+const M='VGlobals.hlslcc_mtx4x4unity_ObjectToWorld',p='input.POSITION0',rot=M+'[0].xyz * '+p+'.xxx + '+M+'[1].xyz * '+p+'.yyy + '+M+'[2].xyz * '+p+'.zzz',
+as={vs_HEIGHT:'dot(float3('+M+'[0].y, '+M+'[1].y, '+M+'[2].y), '+p+'.xyz)',vs_WPOS:rot+' + '+M+'[3].xyz',vs_VIEW:'VGlobals._WorldSpaceCameraPos - output.vs_WPOS',vs_RPOS:rot};
+m=m.replace(OP,()=>OP+V.map(v=>'    '+vty(v)+' '+v+' [[ user('+v.replace('vs_','vs')+') ]];\n').join(''));
+m=m.replace(OO,()=>OO+V.map(v=>'    output.'+v+' = '+as[v]+';\n').join(''));
+return mjoin(ch,h,m)}
 function fixBlob(c){if(c.length<40||c[0]!==0xba||c[1]!==0x75||c[2]!==0x0a||c[3]!==0x0c||lat(c.subarray(28,36))!=='FGlobals')return c;
 if(new DataView(c.buffer,c.byteOffset).getUint32(36,true)!==8)return c;const o=c.slice();new DataView(o.buffer).setUint32(36,32,true);return o}
 function mtlText(r){
@@ -601,9 +618,9 @@ const shv=id=>$(id).value,shhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255
 const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'+k+'b')),period:shnum('s1'+k+'p',2,.2,60),opMin:shnum('s1'+k+'o',100,5,100)/100,opMax:shnum('s1'+k+'o',100,5,100)/100,gl:shnum('s1'+k+'gl',0,0,3),rim:shnum('s1'+k+'rim',0,0,3),gc:shhex(shv('s1'+k+'gc'))});
 const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:1,offset:0,soft:.5}});
 const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||''});shHint();
-function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')+(/^Metal/.test(sh.info)?' · iOS: bỏ qua Độ bóng/Rim':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
+function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
 $('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await f.text();$('shname1').textContent=f.name;
- try{sh.info=SH.inspect(sh.orig);const mt=/^Metal/.test(sh.info);['in','out'].forEach(k=>{const e=$('s1'+k+'e');e.innerHTML=SHEFF.filter(x=>!mt||['keep','blink','fade'].includes(x[0])).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');e.value=mt?'fade':'rainbow'});shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
+ try{sh.info=SH.inspect(sh.orig);const mt=/^Metal/.test(sh.info);['in','out'].forEach(k=>{const e=$('s1'+k+'e');e.innerHTML=SHEFF.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');e.value='rainbow'});shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
  catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shstatus1').textContent='Không đọc được shader: '+x.message}};
 $('shlayers1').addEventListener('input',e=>{shHint();shRebuild()});
 $('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
