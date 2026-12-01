@@ -60,6 +60,9 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
 .owrow input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
 .owrow input[type=number]{width:66px;height:34px;text-align:center}
 #shcv1{display:block;width:min(100%,104px);height:auto;margin:10px auto;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#redl{display:block;width:100%;margin:8px 0}
+#redl[hidden]{display:none}
+#dltext{font-size:12px;color:var(--muted);word-break:break-all}
 @media(max-width:520px){body{padding:14px 10px 32px}.card{padding:12px}.channels{grid-template-columns:repeat(2,1fr)}.shrow{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -133,7 +136,12 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
 </section>
 </div>
 </div>
-<button id="redl" hidden style="display:block;width:100%;margin:8px 0">Tải lại file</button>
+<section class="card" id="dlinfo" hidden>
+ <h2>Key đã dùng</h2>
+ <div id="dltext"></div>
+ <div class="msg">Không chỉnh sửa được nữa, chỉ tải lại file đã chỉnh trước đó.</div>
+</section>
+<button id="redl" hidden>Tải lại file</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const te=new TextEncoder(),td=new TextDecoder();
@@ -299,19 +307,35 @@ let activated=false,locked=true,activeKey='',lastOut=null;
 const keyMsg=(t,ok)=>{const e=$('keyMsg');e.textContent=t;e.className='msg'+(ok?' ok':(/Lỗi|Không |không |chưa /.test(t)?' err':''))};
 const lockApp=()=>{locked=true;document.querySelectorAll('#app input,#app button,#app select').forEach(e=>e.disabled=true)};
 $('redl').onclick=()=>{if(lastOut)save(lastOut[0],lastOut[1])};
+const dbOpen=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('Không có IndexedDB'));const q=indexedDB.open('uabe-mini',1);q.onupgradeneeded=()=>q.result.createObjectStore('out');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const dbGet=async k=>{const d=await dbOpen();return new Promise((ok,no)=>{const r=d.transaction('out').objectStore('out').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
+const dbPut=async(k,v)=>{const d=await dbOpen();return new Promise((ok,no)=>{const t=d.transaction('out','readwrite');t.objectStore('out').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})};
+const kid=async k=>{try{return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('uabe:'+k))))}catch(e){return'k:'+k}};
+const usedGet=()=>{try{return JSON.parse(localStorage.getItem('uabe_used')||'[]')}catch(e){return[]}};
+const usedAdd=id=>{try{const a=usedGet();if(!a.includes(id)){a.push(id);localStorage.setItem('uabe_used',JSON.stringify(a))}}catch(e){}};
+const showDlOnly=rec=>{
+ activated=true;activeKey='';lockApp();
+ lastOut=[new Uint8Array(rec.data),rec.name];
+ $('gate').hidden=true;$('app').hidden=true;
+ $('dltext').textContent=rec.name+' · '+(rec.data.byteLength/1048576).toFixed(1)+' MB · '+new Date(rec.time).toLocaleString('vi-VN');
+ $('dlinfo').hidden=false;$('redl').hidden=false;
+};
 $('keyBtn').onclick=async()=>{
  const k=$('keyIn').value.trim().toUpperCase();
  if(!k)return keyMsg('Lỗi: nhập key.');
+ const kh=await kid(k);let rec=null;try{rec=await dbGet(kh)}catch(e){}
+ if(rec&&rec.data)return showDlOnly(rec);
+ if(usedGet().includes(kh))return keyMsg('Lỗi: key này đã dùng trên máy này, không còn file lưu để tải lại.');
  if(!sb)return keyMsg('Lỗi: chưa cấu hình Supabase.');
  keyMsg('Đang kiểm tra...');
  const {data,error}=await sb.rpc('check_uabe_key',{p_key:k});
  if(error)return keyMsg('Lỗi: '+error.message);
- if(!data)return keyMsg('Lỗi: key không hợp lệ hoặc đã dùng.');
+ if(!data)return keyMsg('Lỗi: key không hợp lệ hoặc đã dùng (máy này không có file đã lưu để tải lại).');
  activeKey=k;activated=true;locked=false;
  $('gate').hidden=true;$('app').hidden=false;
  keyMsg('Key hợp lệ — bạn có 1 lượt edit/tải.',true);
 };
-const save=(data,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+const save=(data,name)=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000)};
 const allSlots=()=>[...document.querySelectorAll('.slot')];
 const slots=()=>allSlots().filter(s=>s.id!=='slot2'||$('use2').checked);
 const idsOf=s=>[...new Set(s.querySelector('.sid').value.split(',').map(x=>x.trim()).filter(Boolean))];
@@ -332,7 +356,7 @@ applyUse2();
 $('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{log('Đang đọc...');fname=f.name;S=openFile(new Uint8Array(await f.arrayBuffer()));
  const c={};S.sf.objs.forEach(o=>c[o.tn]=(c[o.tn]||0)+1);$('info').textContent=f.name+': '+S.sf.objs.length+' object, Unity '+S.sf.uv+'. '+Object.entries(c).map(x=>x[0]+' '+x[1]).join(', ');
  $('w').hidden=false;log('')}catch(x){log('Lỗi: '+x.message)}};
-$('bi').onclick=async()=>{
+const doImport=async()=>{
  if(locked)return log('Lỗi: chưa kích hoạt key hoặc đã hết lượt.');
  if(!S)return log('Lỗi: chưa mở file.');
  const M=slots().map((s,i)=>({s,n:i+1,ids:idsOf(s),f:s.querySelector('.sfile').files[0],st:s.querySelector('.sstat')}));
@@ -361,11 +385,16 @@ $('bi').onclick=async()=>{
   let consumed=false;
   if(activeKey&&sb){const r=await sb.rpc('finish_uabe_key',{p_key:activeKey});if(r.error)return log('Lỗi: chưa xác nhận được key ('+r.error.message+'). Thử lại.');consumed=!!r.data}
   if(!consumed)return log('Lỗi: key không hợp lệ hoặc đã hết lượt.');
-  lastOut=[out,fname];$('redl').hidden=false;save(out,fname);
-  log('Import OK — đã lưu '+fname+(er?' (có '+er+' lỗi)':'')+' — key đã dùng, hết lượt. Nếu máy chưa tự tải, bấm "Tải lại file".');lockApp();
+  lastOut=[out,fname];
+  const kh=await kid(activeKey);usedAdd(kh);
+  let kept=true;try{await dbPut(kh,{name:fname,data:out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength),time:Date.now()})}catch(e){kept=false}
+  $('redl').hidden=false;save(out,fname);
+  log('Import OK — đã lưu '+fname+(er?' (có '+er+' lỗi)':'')+' — key đã dùng, hết lượt. Nếu máy chưa tự tải, bấm "Tải lại file".'+(kept?' File được giữ trên máy này: vào lại bằng key này sẽ chỉ có nút tải.':' Không lưu được bản sao trên máy này.'));lockApp();
  }
  catch(e){log('Lỗi khi lưu: '+e.message)}
 };
+let busy=false;
+$('bi').onclick=async()=>{if(busy)return;busy=true;try{await doImport()}finally{busy=false}};
 const dim={ready:false,text:'',orig:'',hits:[]};
 const dIds=['r2','g2','b2','a2'];
 const dclamp=n=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0));
@@ -484,8 +513,7 @@ c+='    vec3 col = mix('+C1+', '+C2+', f);\n';
 return{c,H}}
 function gen(L,g,U,E3,hasCam){
 const ex=L.opMin<1||L.opMax<1,G=L.gl>0||L.rim>0;
-if(L.eff==='keep'&&!ex&&!G)return null;
-const r=L.eff==='keep'?{c:'    vec3 col = '+U+'.xyz;\n',H:false}:genEff(L,g,E3);
+const r=L.eff==='keep'?{c:'    vec3 col = vec3('+L.c1.map(fl).join(', ')+');\n',H:false}:genEff(L,g,E3);
 r.G=G;r.cam=!!hasCam;const w=fl(TAU/L.period);
 if(G){const gc='vec3('+L.gc.map(fl).join(', ')+')';
 let q='    vec3 cn = cross(dFdx(vs_WPOS), dFdy(vs_WPOS));\n    vec3 wn = cn * inversesqrt(max(dot(cn, cn), 0.000000000001));\n    vec3 vv = '+(hasCam?'normalize(vs_VIEW)':'vec3(0.0, 0.0, 1.0)')+';\n';
@@ -539,7 +567,7 @@ if(!ps.length)throw new Error('Không thấy shader _XRayColor hoặc _OutLineCo
 const es=[...new Set(ps.map(p=>p.es))].join('/');
 return es+(es==='GLES2'?' (FF TH)':es==='GLES3'?' (FF Max)':es==='Metal'?' (FF iOS)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
 function build(src,cfg){
-const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl&&[cfg.in,cfg.out].some(L=>L.eff!=='keep'||L.opMin<1||L.opMax<1||L.gl>0||L.rim>0);
+const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl;
 prog.forEach((p,i)=>{if(!p)return;ch[i]=(p.mtl?patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use,cfg.g):patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,cfg.g));cnt++});
 if(mtl&&use){ch.forEach((c,i)=>{ch[i]=fixBlob(c)});ch.forEach((c,i)=>{const t=lat(c);if(t.includes('vertex Mtl_VertexOut')&&t.includes('xlatMtlMain'))ch[i]=patchMetalV(c,t.includes('_OutLineWidth')?cfg.out:cfg.in,cfg.g)})}
 if(!cnt)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
@@ -616,18 +644,18 @@ if(!c)throw new Error('Không thấy khối tham số FGlobals của iOS.');retu
 return{inspect,build,get zwrite(){return zwritePatched}};
 })();
 const sh={ok:false,text:'',orig:'',err:'',info:''};
-const SHEFF=[['keep','Giữ nguyên'],['blink','Nháy cứng'],['fade','Chuyển mượt'],['rainbow','Cầu vồng'],['hologram','Hologram'],['electric','Điện giật'],['plasma','Plasma'],['radar','Radar'],['spiral','Xoắn ốc'],['voronoi','Tinh thể']];
+const SHEFF=[['keep','Giữ nguyên (1 màu)'],['blink','Nháy cứng'],['fade','Chuyển mượt'],['rainbow','Cầu vồng'],['hologram','Hologram'],['electric','Điện giật'],['plasma','Plasma'],['radar','Radar'],['spiral','Xoắn ốc'],['voronoi','Tinh thể']];
 const SHHINT={keep:'',blink:'',fade:'',rainbow:'',hologram:'',electric:'',plasma:'',radar:'',spiral:'',voronoi:''};
 const SHLAY=[{k:'in',n:'Trong',e:'rainbow',a:'#0000ff',b:'#00ff00',p:4,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'},{k:'out',n:'Viền',e:'rainbow',a:'#ff0000',b:'#ffff00',p:2,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'}];
-$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
+$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div id="s1'+l.k+'bw"><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
 const shv=id=>$(id).value,shhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),shnum=(id,d,lo,hi)=>{const v=parseFloat(shv(id));return Math.min(hi,Math.max(lo,isFinite(v)?v:d))};
 const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'+k+'b')),period:shnum('s1'+k+'p',2,.2,60),opMin:shnum('s1'+k+'o',100,5,100)/100,opMax:shnum('s1'+k+'o',100,5,100)/100,gl:shnum('s1'+k+'gl',0,0,3),rim:shnum('s1'+k+'rim',0,0,3),gc:shhex(shv('s1'+k+'gc'))});
 const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:shnum('shh1',.85,.1,5),offset:0,soft:.5}});
-const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||''});shHint();
+const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||'';const wb=$('s1'+l.k+'bw');if(wb)wb.style.display=shv('s1'+l.k+'e')==='keep'?'none':''});shHint();
 function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
 $('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await f.text();$('shname1').textContent=f.name;
- try{sh.info=SH.inspect(sh.orig);const mt=/^Metal/.test(sh.info);['in','out'].forEach(k=>{const e=$('s1'+k+'e');e.innerHTML=SHEFF.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');e.value='rainbow'});shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
- catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shstatus1').textContent='Không đọc được shader: '+x.message}};
+ try{sh.info=SH.inspect(sh.orig);const mt=/^Metal/.test(sh.info);['in','out'].forEach(k=>{const e=$('s1'+k+'e');e.innerHTML=SHEFF.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');e.value='rainbow'});shHint();shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
+ catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shname1').textContent=f.name+' — Lỗi: '+x.message}};
 $('shlayers1').addEventListener('input',e=>{shHint();shRebuild()});
 $('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
 $('shh1').oninput=()=>shRebuild();
@@ -656,7 +684,7 @@ const shShade=(L,h,T)=>{const X=shfx(L,h,T);if(X)return X;const P=L.period;let f
 const cx=$('shcv1').getContext('2d'),IM=cx.createImageData(120,240);
 (function loop(ms){const c=shCfg(),T=ms/1000,W=120,Hh=240,B=Math.min(45,Math.round(c.outlineWidth*(8/3))),D=IM.data,R={in:[],out:[]},P={},Q={in:[],out:[]};
 if((N3.has(c.in.eff)||N3.has(c.out.eff))&&ms-(loop.t||-1e9)<120){requestAnimationFrame(loop);return}loop.t=ms;
-for(const n of['in','out']){const L=c[n];for(let y=0;y<Hh;y++)R[n][y]=L.eff==='keep'?[.53,.53,.53]:N3.has(L.eff)?null:shShade(L,1-y/(Hh-1),T);
+for(const n of['in','out']){const L=c[n];for(let y=0;y<Hh;y++)R[n][y]=L.eff==='keep'?L.c1.slice():N3.has(L.eff)?null:shShade(L,1-y/(Hh-1),T);
 const a=T*TAU/L.period,lx=Math.sin(a),ly=.8,lz=Math.cos(a),ln=Math.hypot(lx,ly,lz);
 P[n]={al:L.opMin===L.opMax?L.opMax:L.opMin+(L.opMax-L.opMin)*(.5+.5*Math.sin(a)),lx:lx/ln,ly:ly/ln,lz:lz/ln,gl:L.gl,rim:L.rim,gc:L.gc}}
 for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){
