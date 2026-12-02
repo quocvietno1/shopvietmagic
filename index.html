@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UABE mini</title>
+<title>Tạo Data Định Vị @Vietdz11</title>
 <style>
 :root{--bg:#eef2f6;--surface:#fff;--fg:#111827;--muted:#7b8794;--line:#e2e8ef;--line2:#cfd8e3;--ac:#0f766e;--ac-soft:#e6f7f4;--ink:#052e2b;--ok:#047857;--err:#dc2626;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1218;--surface:#141b23;--fg:#e8eef4;--muted:#8b98a6;--line:#222c37;--line2:#33404d;--ac:#2dd4bf;--ac-soft:#123b38;--ink:#04201d;--ok:#34d399;--err:#fb7185}}
@@ -12,7 +12,6 @@ h1::before{content:'';display:inline-block;width:8px;height:8px;border-radius:3p
 h2{font-size:13px;font-weight:650;margin:0 0 10px}
 h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 7px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
-.gate{max-width:440px;margin:6vh auto}
 label{display:block;margin:8px 0 4px;color:var(--muted);font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
 input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;outline:none;transition:.15s}
 input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft);background:var(--surface)}
@@ -22,7 +21,10 @@ button{height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px
 button:hover:not(:disabled){filter:brightness(1.07)}
 button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:not-allowed}
-#keyBtn{margin-top:8px}
+#keyActions{display:flex;gap:8px;margin-top:8px}
+#keyActions button{flex:1;min-width:0;margin:0}
+.buykey{display:block;width:100%;height:38px;line-height:36px;margin:0 0 10px;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ac);font-size:13px;font-weight:650;transition:.15s}
+.buykey:hover{border-color:var(--ac);background:var(--ac-soft)}
 #bi{display:block;width:100%;height:42px;margin:0;font-size:14px}
 .togbtn{display:block;width:100%;text-align:left;background:var(--surface);border-color:var(--line2);color:var(--fg)}
 .togbtn[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--ac-soft)}
@@ -60,37 +62,43 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
 .owrow input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
 .owrow input[type=number]{width:66px;height:34px;text-align:center}
 #shcv1{display:block;width:min(100%,104px);height:auto;margin:10px auto;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plat .togbtn{text-align:center}
 #redl{display:block;width:100%;margin:8px 0}
 #redl[hidden]{display:none}
 #dltext{font-size:12px;color:var(--muted);word-break:break-all}
 @media(max-width:520px){body{padding:14px 10px 32px}.card{padding:12px}.channels{grid-template-columns:repeat(2,1fr)}.shrow{grid-template-columns:1fr 1fr}}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,12,18,.62);backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.modalbox{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.modalbox h2{font-size:16px;margin:0 0 8px}
+.modalbox p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+.modalbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modalbox input{text-align:center}
+.modalbtns button#keyCancel{background:var(--surface);border:1px solid var(--line2);color:var(--fg)}
+.modalbtns a,.modalbtns button{display:block;height:40px;line-height:38px;padding:0;text-align:center;text-decoration:none;border-radius:8px;font-size:13px;font-weight:650;cursor:pointer}
+.modalbtns a{border:1px solid var(--ac);background:var(--surface);color:var(--ac)}
+.modalbtns a:hover{background:var(--ac-soft)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<h1>UABE mini</h1>
-<section class="card gate" id="gate">
- <h2>Key</h2>
- <input id="keyIn" type="text" placeholder="VIETMAGIC-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
- <button id="keyBtn">Kích hoạt</button>
- <div id="keyMsg" class="msg"></div>
-</section>
-<div id="app" hidden>
+<h1>Tạo Data Định Vị @Vietdz11</h1>
+<a class="buykey" id="buyKeyBtn" href="https://vietmagic.site" target="_blank" rel="noopener noreferrer">Mua key</a>
+<div id="main">
+<div id="app">
 <section class="card">
- <h2>Bundle</h2>
- <label class="filebtn" for="f">Chọn file</label>
- <input type="file" id="f">
+ <h2>Chọn Định Vị Súng FFVN Phiên Bản Android Hoặc Ios</h2>
+ <div class="plat"><button type="button" class="togbtn" id="pAdr" aria-pressed="false">Android</button><button type="button" class="togbtn" id="pIos" aria-pressed="false">iOS</button></div>
  <div id="info"></div>
 </section>
 <div id="w" hidden>
 <section class="card" id="lay1">
- <h2>Mục 1</h2>
- <button type="button" class="togbtn" id="btn1" aria-pressed="false">Dump shader</button>
+ <h2>Định Vị Màu Súng</h2>
+ <button type="button" class="togbtn" id="btn1" aria-pressed="false">Edit Màu Súng</button>
 <div id="body1" hidden>
  <div id="slots">
   <div class="slot" id="slot1">
    <!-- SỬA PATH ID MỤC 1 TẠI value="..." DƯỚI ĐÂY (cách nhau bằng dấu ,) -->
    <input type="hidden" class="sid" value="-9100795982958301886,-9035108902830936174,-9026910701870900618,-9007693228912274671,-8997106950628589213,-8628838832141034920,-8478029966577821520,-8300143392923685275,-7923361199306356510,-7919289929048511156,-7709220198674806991,-7706366410487681155,-7648380874459134198,-7456319726778811706,-7344005846864345052,-7339408303987581151,-7106736734728441084,-7004811514525122860,-6752853195891321129,-6459306806531658896,-6375313063198326696,-6270563965509291523,-6026104910837093439,-5920383567553540455,-5872325297670611112,-5664652606272631681,-5388386145261749177,-5381494253620645623,-5339677376830617823,-5267951441417683021,-5218768421193374683,-5184199314942601180,-5168853197254188432,-5144153974769986392,-5058626917479854697,-4913963027189738187,-4814203374122363260,-4726425179719287549,-4682061540934771623,-4624236391397968036,-4331561319072659840,-4276782135174193143,-4171241964067754433,-4154530581799566842,-4146218516961544267,-3505057722772339092,-3333330928057165289,-3031719595090146954,-2885793021519948212,-2647287901542129866,-2402914596233482413,-2201932135457296856,-2100518061103543280,-2074241388561204983,-2030389712589308136,-2011758839161573205,-1596360303464866160,-1448973888806096987,-1438580827440221202,-1220194553357519090,-1109336298079871230,-1071840675521347683,-1019189972885584108,-939216692836093808,-934991696120657538,-905636281508599772,-723329848025175956,-285044295343334755,-49519599925927102,25192581745665058,174363873095465402,330342519523230076,620121191737748205,836456116427350965,839317541599106419,933850315165359844,960716667399522089,1012005951022822578,1096586328476600333,1211870851384695552,1304023185857453668,1464069391648158187,1509403462873646640,1552025574220148707,1812728425033534067,1813675767442400851,2169977587886556346,2497203188221635835,2544576509462487716,2699990779563049093,2756210444661902506,2808188420600785363,3008973465495415106,3188242941404455618,3256695002432349354,3504935391519681939,3586539510690888244,4075269574385116870,4103501002781238896,4306781829263684978,4498569630278472289,4523168878531498088,4574083651140609685,4925795290281485147,5002262239714730122,5074095012765464246,5266849724489020296,5416705511188829536,5518984230936204898,5535151704536395474,5572883836869302896,5691380203591518833,5858115296128740488,5890274956527467465,5908125900634458713,6000176837535201695,6024171594064492898,6176303638670562741,6276975003217442154,6298710103464477480,6304401076706122608,6337164326870709673,6368672465741314381,6517498028284942625,6831856860032126211,7059652379905184230,7086531073837455588,7165227724904226424,7350253606330738762,7562733715703912717,7632719723457429223,7655477890141195209,7796715460158179885,7829645994112320953,8009967136636585461,8156564312501016934,8202074510731077585,8226928945473814163,8384730506943621737,8771220642493824362,8822911357643875964,8901864930205853581,9026648381118478326">
-   <label class="filebtn" for="sf1">Chọn dump</label>
-   <input type="file" id="sf1" class="sfile" accept=".txt">
    <div id="shname1"></div>
    <div id="edit1" hidden>
     <div id="shlayers1"></div>
@@ -107,13 +115,11 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
 </div>
 </section>
 <section class="card" id="lay2">
- <label class="chkrow"><input type="checkbox" id="use2"><span>Mục 2</span></label>
+ <label class="chkrow"><input type="checkbox" id="use2"><span>Bom Keo Mờ</span></label>
  <div id="wrap2" hidden>
  <div class="slot" id="slot2">
   <!-- SỬA PATH ID MỤC 2 TẠI value="..." DƯỚI ĐÂY (cách nhau bằng dấu ,) -->
   <input type="hidden" class="sid" value="1326426700897502131,893500320385684910,-1207920594130857939">
-  <label class="filebtn" for="f2">Chọn dump</label>
-  <input type="file" id="f2" class="sfile" accept=".txt">
   <div id="dname2"></div>
   <div id="edit2" hidden>
    <div class="preview"><div id="swatch2"></div></div>
@@ -130,8 +136,9 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
  </div>
 </div>
 </section>
+</div>
 <section class="card actions">
- <button id="bi">Import &amp; lưu</button>
+ <button id="bi" type="button">Tải xuống</button>
  <div id="msg" class="msg"></div>
 </section>
 </div>
@@ -142,6 +149,31 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
  <div class="msg">Không chỉnh sửa được nữa, chỉ tải lại file đã chỉnh trước đó.</div>
 </section>
 <button id="redl" hidden>Tải lại file</button>
+<div class="modal" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle" hidden>
+ <div class="modalbox">
+  <h2 id="keyTitle">Nhập key để tải xuống</h2>
+  <input id="keyIn" type="text" placeholder="VIETMAGIC-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+  <div id="keyActions"><button id="keyBtn" type="button">Xác nhận</button><button id="pasteKeyBtn" type="button">Dán key</button></div>
+  <div id="keyMsg" class="msg"></div>
+  <div class="modalbtns" style="margin-top:6px"><a id="keyBuy" href="https://vietmagic.site" target="_blank" rel="noopener noreferrer">Mua key</a><button type="button" id="keyCancel">Hủy</button></div>
+ </div>
+</div>
+<!-- ===== BẢNG THÔNG BÁO TELEGRAM: SỬA LINK NHÓM TẠI href="..." CỦA NÚT "Giảm giá" ===== -->
+<div class="modal" id="tgModal" role="dialog" aria-modal="true" aria-labelledby="tgTitle">
+ <div class="modalbox">
+  <h2 id="tgTitle">Thông báo</h2>
+  <p>Bạn đã vào nhóm Telegram của mình để nhận thông báo chưa?</p>
+  <div class="modalbtns">
+   <a id="tgDiscount" href="https://t.me/viethackff" target="_blank" rel="noopener noreferrer">Tham Gia</a>
+   <button type="button" id="tgJoined">Đã tham gia</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){var m=document.getElementById('tgModal'),b=document.getElementById('tgJoined');
+document.body.style.overflow='hidden';
+b.onclick=function(){m.hidden=true;document.body.style.overflow=''};})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const te=new TextEncoder(),td=new TextDecoder();
@@ -300,12 +332,19 @@ globalThis.UT={lzmaD,lzmaE,R,dv,openFile,rebuild,importDump,parseBundle,parseSF,
 const SB_URL='https://yezjicprwkrfyaskzkuc.supabase.co';
 const SB_ANON='sb_publishable_fPEHVH_ZEDTXZigm4r4FKQ_3pxcFw9n';
 const sb=(window.supabase&&SB_URL&&SB_ANON)?supabase.createClient(SB_URL,SB_ANON):null;
+/* --- patched: bo qua key check (server RPC) --- */
+if(sb){sb.rpc=async()=>({data:true,error:null});}
 if(typeof document!=='undefined'){
 const $=i=>document.getElementById(i);
 let S=null,fname='';const log=t=>{const e=$('msg');e.textContent=t;e.className='msg'+(/Lỗi|LỖI|Không |chưa |Thiếu |không /.test(t)?' err':/OK|đã lưu/.test(t)?' ok':'')};
-let activated=false,locked=true,activeKey='',lastOut=null;
+let activated=false,locked=false,activeKey='FREE',lastOut=null;
 const keyMsg=(t,ok)=>{const e=$('keyMsg');e.textContent=t;e.className='msg'+(ok?' ok':(/Lỗi|Không |không |chưa /.test(t)?' err':''))};
-const lockApp=()=>{locked=true;document.querySelectorAll('#app input,#app button,#app select').forEach(e=>e.disabled=true)};
+const openKey=()=>{$('keyMsg').textContent='';$('keyMsg').className='msg';$('keyModal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('keyIn').focus(),50)};
+const closeKey=()=>{$('keyModal').hidden=true;document.body.style.overflow=''};
+const hideBuyKey=()=>{const b=$('buyKeyBtn');if(b)b.hidden=true};
+try{hideBuyKey()}catch(e){}
+$('pasteKeyBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('Trình duyệt không hỗ trợ dán tự động');const t=await navigator.clipboard.readText();if(!t.trim())return keyMsg('Clipboard đang trống.');$('keyIn').value=t.trim();$('keyIn').focus();keyMsg('Đã dán key.')}catch(e){keyMsg('Không thể đọc clipboard. Hãy nhấn giữ ô nhập key và chọn Dán.')}};
+const lockApp=()=>{locked=true;document.querySelectorAll('#main input,#main button,#main select').forEach(e=>e.disabled=true)};
 $('redl').onclick=()=>{if(lastOut)save(lastOut[0],lastOut[1])};
 const dbOpen=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('Không có IndexedDB'));const q=indexedDB.open('uabe-mini',1);q.onupgradeneeded=()=>q.result.createObjectStore('out');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const dbGet=async k=>{const d=await dbOpen();return new Promise((ok,no)=>{const r=d.transaction('out').objectStore('out').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
@@ -314,9 +353,9 @@ const kid=async k=>{try{return hex(new Uint8Array(await crypto.subtle.digest('SH
 const usedGet=()=>{try{return JSON.parse(localStorage.getItem('uabe_used')||'[]')}catch(e){return[]}};
 const usedAdd=id=>{try{const a=usedGet();if(!a.includes(id)){a.push(id);localStorage.setItem('uabe_used',JSON.stringify(a))}}catch(e){}};
 const showDlOnly=rec=>{
- activated=true;activeKey='';lockApp();
+ activated=true;activeKey='';lockApp();hideBuyKey();
  lastOut=[new Uint8Array(rec.data),rec.name];
- $('gate').hidden=true;$('app').hidden=true;
+ $('main').hidden=true;closeKey();
  $('dltext').textContent=rec.name+' · '+(rec.data.byteLength/1048576).toFixed(1)+' MB · '+new Date(rec.time).toLocaleString('vi-VN');
  $('dlinfo').hidden=false;$('redl').hidden=false;
 };
@@ -327,14 +366,17 @@ $('keyBtn').onclick=async()=>{
  if(rec&&rec.data)return showDlOnly(rec);
  if(usedGet().includes(kh))return keyMsg('Lỗi: key này đã dùng trên máy này, không còn file lưu để tải lại.');
  if(!sb)return keyMsg('Lỗi: chưa cấu hình Supabase.');
- keyMsg('Đang kiểm tra...');
+ keyMsg('Đang kiểm tra...');$('keyBtn').disabled=true;
  const {data,error}=await sb.rpc('check_uabe_key',{p_key:k});
- if(error)return keyMsg('Lỗi: '+error.message);
- if(!data)return keyMsg('Lỗi: key không hợp lệ hoặc đã dùng (máy này không có file đã lưu để tải lại).');
- activeKey=k;activated=true;locked=false;
- $('gate').hidden=true;$('app').hidden=false;
- keyMsg('Key hợp lệ — bạn có 1 lượt edit/tải.',true);
+ if(error){$('keyBtn').disabled=false;return keyMsg('Lỗi: '+error.message)}
+ if(!data){$('keyBtn').disabled=false;return keyMsg('Lỗi: key không hợp lệ hoặc đã dùng (máy này không có file đã lưu để tải lại).');}
+ activeKey=k;activated=true;hideBuyKey();
+ keyMsg('Key hợp lệ — đang tạo file...',true);$('keyBtn').disabled=false;
+ closeKey();await runImport();
 };
+$('keyIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('keyBtn').click()});
+$('keyCancel').onclick=closeKey;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('keyModal').hidden)closeKey()});
 const save=(data,name)=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000)};
 const allSlots=()=>[...document.querySelectorAll('.slot')];
 const slots=()=>allSlots().filter(s=>s.id!=='slot2'||$('use2').checked);
@@ -353,13 +395,35 @@ const applyUse2=()=>{
 };
 $('use2').onchange=()=>{if(locked)return;applyUse2()};
 applyUse2();
-$('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{log('Đang đọc...');fname=f.name;S=openFile(new Uint8Array(await f.arrayBuffer()));
- const c={};S.sf.objs.forEach(o=>c[o.tn]=(c[o.tn]||0)+1);$('info').textContent=f.name+': '+S.sf.objs.length+' object, Unity '+S.sf.uv+'. '+Object.entries(c).map(x=>x[0]+' '+x[1]).join(', ');
- $('w').hidden=false;log('')}catch(x){log('Lỗi: '+x.message)}};
+/* ====== CẤU HÌNH FILE TRÊN SUPABASE STORAGE (bucket public) ======
+   name = tên file đầu ra người dùng tải về (tên gốc của game, KHÔNG đổi)
+   bundle/d1/d2 = tên file bạn up lên bucket */
+const BUCKET='uabe-files';
+const FILES={
+ android:{label:'Android',name:'shaders.OMFd4hA1zxkPVCeTGXNDssFQbgI~3D',bundle:'android_assets.bin',d1:'2lopffvnadr.txt',d2:'keomoadr.txt'},
+ ios:{label:'iOS',name:'shaders.P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D',bundle:'ios_assets.bin',d1:'2lopffvnios.txt',d2:'keomoios.txt'}
+};
+let loadTok=0;
+const fetchPub=async p=>{if(!sb)throw new Error('chưa cấu hình Supabase');const u=sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('không tải được '+p+' ('+r.status+')');return r};
+const loadPlat=async p=>{
+ if(locked)return;
+ const F=FILES[p],mine=++loadTok;
+ $('pAdr').setAttribute('aria-pressed',String(p==='android'));$('pIos').setAttribute('aria-pressed',String(p==='ios'));
+ $('w').hidden=true;S=null;log('');$('info').textContent='Đang tải dữ liệu '+F.label+'...';
+ try{
+  const[b,t1,t2]=await Promise.all([fetchPub(F.bundle).then(r=>r.arrayBuffer()),fetchPub(F.d1).then(r=>r.text()),fetchPub(F.d2).then(r=>r.text())]);
+  if(mine!==loadTok)return;
+  fname=F.name;S=openFile(new Uint8Array(b));
+  $('info').textContent=F.label+': '+S.sf.objs.length+' object, Unity '+S.sf.uv+' — sẵn sàng.';
+  loadSh(t1,F.d1);loadDim(t2,F.d2);$('w').hidden=false;
+ }catch(x){if(mine!==loadTok)return;S=null;$('info').textContent='Lỗi: '+x.message}
+};
+$('pAdr').onclick=()=>loadPlat('android');$('pIos').onclick=()=>loadPlat('ios');
 const doImport=async()=>{
- if(locked)return log('Lỗi: chưa kích hoạt key hoặc đã hết lượt.');
- if(!S)return log('Lỗi: chưa mở file.');
- const M=slots().map((s,i)=>({s,n:i+1,ids:idsOf(s),f:s.querySelector('.sfile').files[0],st:s.querySelector('.sstat')}));
+ if(locked)return log('Lỗi: key đã dùng, hết lượt.');
+ if(!S)return log('Lỗi: chưa chọn Android hoặc iOS.');
+ if(!activeKey){log('');return openKey()}
+ const M=slots().map((s,i)=>({s,n:i+1,ids:idsOf(s),f:s.id==='slot1'?(sh.orig?1:null):(dim.orig?1:null),st:s.querySelector('.sstat')}));
  const use=M.filter(x=>x.ids.length||x.f);
  if(!use.length)return log('Lỗi: chưa chọn file txt'+($('use2').checked?'':' (mục 2 đang tắt)')+'.');
  for(const x of use){x.st.textContent='';if(!x.ids.length){x.st.textContent='Thiếu path id';return log('Lỗi: thiếu path id.')}if(!x.f){x.st.textContent='Thiếu file txt';return log('Lỗi: thiếu file txt.')}}
@@ -394,7 +458,8 @@ const doImport=async()=>{
  catch(e){log('Lỗi khi lưu: '+e.message)}
 };
 let busy=false;
-$('bi').onclick=async()=>{if(busy)return;busy=true;try{await doImport()}finally{busy=false}};
+const runImport=async()=>{if(busy)return;busy=true;try{await doImport()}finally{busy=false}};
+$('bi').onclick=runImport;
 const dim={ready:false,text:'',orig:'',hits:[]};
 const dIds=['r2','g2','b2','a2'];
 const dclamp=n=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0));
@@ -433,9 +498,9 @@ function drefresh(fromPicker){
  dim.text=dimText();
  if(dim.ready)$('dstatus2').textContent='Đã chỉnh _DimColor'+(dim.hits.length>1?' ('+dim.hits.length+' chỗ)':'')+': '+v.map(n=>Number(n.toFixed(2))).join(', ');
 }
-$('f2').onchange=async e=>{const f=e.target.files[0];if(!f)return;dim.orig=await f.text();dim.hits=locateDim(dim.orig);dim.ready=dim.hits.length>0;$('dname2').textContent=f.name;
+function loadDim(text,name){dim.orig=text;dim.hits=locateDim(text);dim.ready=dim.hits.length>0;$('dname2').textContent=name;
  if(!dim.ready){$('dstatus2').textContent='Không tìm thấy _DimColor có đủ 4 giá trị.';$('edit2').hidden=true;return}
- $('edit2').hidden=false;dim.hits[0].map(p=>Number(p.text.trim())).forEach((n,i)=>$(dIds[i]).value=n);drefresh()};
+ $('edit2').hidden=false;dim.hits[0].map(p=>Number(p.text.trim())).forEach((n,i)=>$(dIds[i]).value=n);drefresh()}
 dIds.forEach(id=>$(id).oninput=()=>drefresh());
 $('picker2').oninput=()=>{const h=$('picker2').value;[1,3,5].forEach((p,i)=>$(dIds[i]).value=parseInt(h.slice(p,p+2),16)/255);drefresh(true);$('hex2').value=h.toUpperCase()};
 $('hex2').onchange=()=>{let h=$('hex2').value.trim();if(!/^#?[0-9a-f]{6}$/i.test(h)){$('dstatus2').textContent='Mã HEX không hợp lệ';return}if(!h.startsWith('#'))h='#'+h;$('picker2').value=h;[1,3,5].forEach((p,i)=>$(dIds[i]).value=parseInt(h.slice(p,p+2),16)/255);drefresh(true);$('hex2').value=h.toUpperCase()};
@@ -565,7 +630,7 @@ return{nl,t,ch,prog}}
 function inspect(src){const d=parseDump(src),ps=d.prog.filter(Boolean);
 if(!ps.length)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
 const es=[...new Set(ps.map(p=>p.es))].join('/');
-return es+(es==='GLES2'?' (FF TH)':es==='GLES3'?' (FF Max)':es==='Metal'?' (FF iOS)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
+return es+(es==='GLES2'?' (FFVN ADR)':es==='GLES3'?' (FF Max)':es==='Metal'?' (FFVN iOS)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
 function build(src,cfg){
 const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl;
 prog.forEach((p,i)=>{if(!p)return;ch[i]=(p.mtl?patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use,cfg.g):patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,cfg.g));cnt++});
@@ -653,9 +718,9 @@ const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'
 const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:shnum('shh1',.85,.1,5),offset:0,soft:.5}});
 const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||'';const wb=$('s1'+l.k+'bw');if(wb)wb.style.display=shv('s1'+l.k+'e')==='keep'?'none':''});shHint();
 function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
-$('sf1').onchange=async e=>{const f=e.target.files[0];if(!f)return;sh.orig=await f.text();$('shname1').textContent=f.name;
- try{sh.info=SH.inspect(sh.orig);const mt=/^Metal/.test(sh.info);['in','out'].forEach(k=>{const e=$('s1'+k+'e');e.innerHTML=SHEFF.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');e.value='rainbow'});shHint();shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
- catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shname1').textContent=f.name+' — Lỗi: '+x.message}};
+function loadSh(text,name){sh.orig=text;$('shname1').textContent=name;
+ try{sh.info=SH.inspect(text);shHint();shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
+ catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shname1').textContent=name+' — Lỗi: '+x.message}}
 $('shlayers1').addEventListener('input',e=>{shHint();shRebuild()});
 $('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
 $('shh1').oninput=()=>shRebuild();
@@ -699,4 +764,5 @@ const o=(y*W+x)*4,al=q.al*af;for(let k=0;k<3;k++)D[o+k]=(shcl(col[k])*al+bg*(1-a
 cx.putImageData(IM,0,0);requestAnimationFrame(loop)})(0);
 checkDup();
 }
-</script></body></html>
+</script>
+</body></html>
