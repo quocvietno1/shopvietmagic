@@ -105,12 +105,24 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
     <label class="chkrow"><input type="checkbox" id="dual1"><span>2 màu: trước tường / sau tường</span></label>
     <div id="dualbox1" hidden>
      <small class="hint" style="display:block;margin:2px 0 6px">Màu dưới đây chỉ hiện ở phần nhân vật bị tường/vật cản che (vẫn nhìn xuyên). Phần nhìn thấy trực tiếp vẫn dùng màu ở trên.</small>
+     <h3>Trong (sau tường)</h3>
      <div class="shrow" style="grid-template-columns:1fr">
       <div><label>Kiểu màu sau tường</label><select id="dbmode1"><option value="grad" selected>Chuyển sắc 2 màu (không nhấp nháy)</option><option value="same">Giống hiệu ứng trên, chỉ đổi màu</option></select></div>
      </div>
      <div class="shrow">
       <div><label>Màu 1 (sau tường)</label><input id="s1inb1" type="color" value="#ffcc00"></div>
       <div><label>Màu 2 (sau tường)</label><input id="s1inb2" type="color" value="#ff2200"></div>
+     </div>
+     <h3 style="margin-top:12px">Viền (sau tường)</h3>
+     <label class="chkrow"><input type="checkbox" id="dualo1" checked><span>Viền cũng đổi màu khi bị tường che</span></label>
+     <div id="dualobox1">
+      <div class="shrow" style="grid-template-columns:1fr">
+       <div><label>Kiểu màu viền sau tường</label><select id="dbmodeo1"><option value="grad" selected>Chuyển sắc 2 màu (không nhấp nháy)</option><option value="same">Giống hiệu ứng viền ở trên, chỉ đổi màu</option></select></div>
+      </div>
+      <div class="shrow">
+       <div><label>Màu 1 (viền sau tường)</label><input id="s1outb1" type="color" value="#ffffff"></div>
+       <div><label>Màu 2 (viền sau tường)</label><input id="s1outb2" type="color" value="#00aaff"></div>
+      </div>
      </div>
     </div>
     <label>Độ dày viền</label>
@@ -662,40 +674,48 @@ for(let i=hi+2;i<L.length;i++){const m=reInd.exec(L[i]);if(m&&+m[1]===starts.len
 if(!starts.length)throw new Error('Mảng m_Passes rỗng.');
 let end=L.length;
 for(let i=starts[starts.length-1]+1;i<L.length;i++){if(!L[i].trim())continue;if(!L[i].startsWith(ind)){end=i;break}}
-let bi=-1;
+const hits=[];
 for(let k=0;k<starts.length;k++){const a=starts[k],b=k+1<starts.length?starts[k+1]:end;
- if(L.slice(a,b).some(x=>{const m=/m_BlobIndex = (\d+)/.exec(x);return m&&(m[1] in map)})){bi=k;break}}
-if(bi<0)throw new Error('Không thấy pass chứa shader cần tách 2 màu.');
-const a0=starts[bi],b0=bi+1<starts.length?starts[bi+1]:end;
+ if(L.slice(a,b).some(x=>{const m=/m_BlobIndex = (\d+)/.exec(x);return m&&(m[1] in map)}))hits.push([a,b])}
+if(!hits.length)throw new Error('Không thấy pass chứa shader cần tách 2 màu.');
+const add=[];
+hits.forEach(([a0,b0],q)=>{
 for(let i=a0;i<b0;i++){if(!/^\s*0 SerializedShaderFloatValue zTest\s*$/.test(L[i]))continue;
  const m=/^(\s*)0 float val = [-\d.]+/.exec(L[i+1]);if(m)L[i+1]=m[1]+'0 float val = 4';break}
 const cp=L.slice(a0,b0);
-cp[0]=ind+'['+starts.length+']';
+cp[0]=ind+'['+(starts.length+q)+']';
 for(let i=1;i<cp.length;i++){
  if(/^\s*0 SerializedShaderFloatValue zTest\s*$/.test(cp[i])){
   const m=/^(\s*)0 float val = [-\d.]+/.exec(cp[i+1]);if(m)cp[i+1]=m[1]+'0 float val = 5';continue}
  let m;
  if((m=/^(\s*0 unsigned int m_BlobIndex = )(\d+)\s*$/.exec(cp[i]))){const k=+m[2];if(k in map)cp[i]=m[1]+map[k];continue}
  if((m=/^(\s*0 int gpuProgramID = )(\d+)\s*$/.exec(cp[i]))){cp[i]=m[1]+(((+m[2]*1103515245+12345)>>>0)%2000000000);continue}}
-L.splice(end,0,...cp);
-L[hi]=L[hi].replace(/\(\d+ items\)/,'('+(nOld+1)+' items)');
-L[sz]=L[sz].replace(/0 int size = \d+/,'0 int size = '+(nOld+1));
+add.push(...cp)});
+L.splice(end,0,...add);
+L[hi]=L[hi].replace(/\(\d+ items\)/,'('+(nOld+hits.length)+' items)');
+L[sz]=L[sz].replace(/0 int size = \d+/,'0 int size = '+(nOld+hits.length));
 return L.join('\n')}
 function build(src,cfg){
 const{nl,t,ch,prog}=parseDump(src);let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl;
-const dual=!!cfg.dual&&!!cfg.inB,bmap={};
+const dual=!!cfg.dual&&!!cfg.inB,dualO=dual&&!!cfg.outB,bmap={};
 prog.forEach((p,i)=>{if(!p)return;
  if(p.mtl){
   if(dual&&p.U==='_XRayColor'){
    const og=ch[i];ch[i]=patchMetal(og,p.U,cfg.in,use,cfg.g);
    ch.push(patchMetal(og,p.U,cfg.inB,use,cfg.g));bmap[i]=ch.length-1;cnt++;return}
+  if(dualO&&p.U==='_OutLineColor'){
+   const og=ch[i];ch[i]=patchMetal(og,p.U,cfg.out,use,cfg.g);
+   ch.push(patchMetal(og,p.U,cfg.outB,use,cfg.g));bmap[i]=ch.length-1;cnt++;return}
   ch[i]=patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use,cfg.g);cnt++;return}
  const lay=p.U==='_XRayColor'?cfg.in:cfg.out;
  if(dual&&p.U==='_XRayColor'){
   const front=patchChunk(ch[i],p.U,lay,cfg.g),back=patchChunk(ch[i],p.U,cfg.inB,cfg.g);
   ch[i]=front;ch.push(back);bmap[i]=ch.length-1;cnt++;return}
+ if(dualO&&p.U==='_OutLineColor'){
+  const front=patchChunk(ch[i],p.U,lay,cfg.g),back=patchChunk(ch[i],p.U,cfg.outB,cfg.g);
+  ch[i]=front;ch.push(back);bmap[i]=ch.length-1;cnt++;return}
  ch[i]=patchChunk(ch[i],p.U,lay,cfg.g);cnt++});
-if(mtl&&use){ch.forEach((c,i)=>{ch[i]=fixBlob(c)});ch.forEach((c,i)=>{const t=lat(c);if(t.includes('vertex Mtl_VertexOut')&&t.includes('xlatMtlMain'))ch[i]=patchMetalV(c,t.includes('_OutLineWidth')?cfg.out:cfg.in,cfg.g)})}
+if(mtl&&use){ch.forEach((c,i)=>{ch[i]=fixBlob(c)});ch.forEach((c,i)=>{const t=lat(c);if(t.includes('vertex Mtl_VertexOut')&&t.includes('xlatMtlMain'))ch[i]=patchMetalV(c,t.includes('_OutLineWidth')?(dualO?[cfg.out,cfg.outB]:[cfg.out]):(dual?[cfg.in,cfg.inB]:[cfg.in]),cfg.g)})}
 if(!cnt)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
 const n=ch.length;
 const hd=new Uint8Array(4+n*12);new DataView(hd.buffer).setUint32(0,n,true);let pos=hd.length;
@@ -741,9 +761,9 @@ if(m.includes(A))m=m.replace(A,()=>c+'    output.SV_Target0 = half4(half3(col), 
 else if(m.includes(B))m=m.replace(B,()=>c+'    output.SV_Target0.xyz = half3(col);\n');
 else throw new Error('Không thấy dòng xuất màu của '+U+'. Hãy dùng file dump gốc.')}
 return mjoin(ch,h,m)}
-function patchMetalV(ch,L,g){
-const r=gen(L,g,'U',true,true),V=r?vlist(r):[];if(!V.length)return ch;const h=mhead(ch);let m=h.m;
-if(r.cam&&!m.includes('_WorldSpaceCameraPos'))throw new Error('Vertex Metal thiếu _WorldSpaceCameraPos.');
+function patchMetalV(ch,Ls,g){
+const rs=Ls.map(L=>gen(L,g,'U',true,true)).filter(Boolean),V=[...new Set(rs.flatMap(vlist))];if(!V.length)return ch;const h=mhead(ch);let m=h.m;
+if(rs.some(r=>r.cam)&&!m.includes('_WorldSpaceCameraPos'))throw new Error('Vertex Metal thiếu _WorldSpaceCameraPos.');
 const OP='    float4 mtl_Position [[ position, invariant ]];\n',OO='    Mtl_VertexOut output;\n';
 if(!m.includes(OP)||m.split(OO).length!==2)throw new Error('Vertex Metal không đúng mẫu.');
 const M='VGlobals.hlslcc_mtx4x4unity_ObjectToWorld',p='input.POSITION0',rot=M+'[0].xyz * '+p+'.xxx + '+M+'[1].xyz * '+p+'.yyy + '+M+'[2].xyz * '+p+'.zzz',
@@ -782,10 +802,13 @@ const shCfg=()=>{const inL=shLay('in'),dt=$('dual1'),dual=!!(dt&&dt.checked);
 let inB=null;
 if(dual){const md=$('dbmode1')?$('dbmode1').value:'grad';
 inB={...inL,eff:(md==='same'&&inL.eff!=='rainbow')?inL.eff:'grad',c1:shhex($('s1inb1').value),c2:shhex($('s1inb2').value)}}
-return{in:inL,out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:shnum('shh1',.85,.1,5),offset:0,soft:.5},dual:dual,inB:inB}};
+let outB=null;
+if(dual&&$('dualo1')&&$('dualo1').checked){const outL=shLay('out'),mo=$('dbmodeo1')?$('dbmodeo1').value:'grad';
+outB={...outL,eff:(mo==='same'&&outL.eff!=='rainbow')?outL.eff:'grad',c1:shhex($('s1outb1').value),c2:shhex($('s1outb2').value)}}
+return{in:inL,out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),g:{height:shnum('shh1',.85,.1,5),offset:0,soft:.5},dual:dual,inB:inB,outB:outB}};
 const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||'';const wb=$('s1'+l.k+'bw');if(wb)wb.style.display=shv('s1'+l.k+'e')==='keep'?'none':''});shHint();
 function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';const dt=$('dual1')&&$('dual1').checked;
-$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')+(dt?' · 2 màu trước/sau tường':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
+$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')+(dt?' · 2 màu trước/sau tường'+($('dualo1')&&$('dualo1').checked?' (cả viền)':''):'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
 function loadSh(text,name){sh.orig=text;$('shname1').textContent=name;
  try{sh.info=SH.inspect(text);shHint();shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
  catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shname1').textContent=name+' — Lỗi: '+x.message}}
@@ -794,10 +817,13 @@ $('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
 $('shh1').oninput=()=>shRebuild();
 $('sow1').oninput=()=>{$('sown1').value=$('sow1').value;shRebuild()};
 $('sown1').oninput=()=>{$('sow1').value=$('sown1').value;shRebuild()};
-const dualTog=()=>{const b=$('dualbox1'),t=$('dual1');if(b&&t)b.hidden=!t.checked};
+const dualTog=()=>{const b=$('dualbox1'),t=$('dual1'),o=$('dualobox1'),c=$('dualo1');if(b&&t)b.hidden=!t.checked;if(o&&c)o.hidden=!c.checked};
 if($('dual1')){$('dual1').onchange=()=>{dualTog();shRebuild()};
- ['s1inb1','s1inb2'].forEach(id=>{const e=$(id);if(e)e.oninput=()=>shRebuild()});
- if($('dbmode1'))$('dbmode1').onchange=()=>shRebuild();dualTog()}
+ ['s1inb1','s1inb2','s1outb1','s1outb2'].forEach(id=>{const e=$(id);if(e)e.oninput=()=>shRebuild()});
+ if($('dbmode1'))$('dbmode1').onchange=()=>shRebuild();
+ if($('dbmodeo1'))$('dbmodeo1').onchange=()=>shRebuild();
+ if($('dualo1'))$('dualo1').onchange=()=>{dualTog();shRebuild()};
+ dualTog()}
 const TAU=6.2831853,shcl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=shcl((x-a)/(b-a));return t*t*(3-2*t)},frc=x=>x-Math.floor(x),hs=(x,y)=>frc(Math.sin(x*12.9898+y*78.233)*43758.5453),mx=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f),W3=[1,1,1];
 const shfx=(L,h,T)=>{const P=L.period,k=1/P,A=L.c1,B=L.c2;switch(L.eff){
 case'rainbow':{const hu=h+T*k;return[0,4,2].map(o=>shcl(Math.abs((((hu*6+o)%6)+6)%6-3)-1))}
