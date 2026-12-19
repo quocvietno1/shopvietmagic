@@ -2,88 +2,195 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tạo Data Định Vị @Vietdz11</title>
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f6;--surface:#fff;--fg:#111827;--muted:#7b8794;--line:#e2e8ef;--line2:#cfd8e3;--ac:#0f766e;--ac-soft:#e6f7f4;--ink:#052e2b;--ok:#047857;--err:#dc2626;--r:12px}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1218;--surface:#141b23;--fg:#e8eef4;--muted:#8b98a6;--line:#222c37;--line2:#33404d;--ac:#2dd4bf;--ac-soft:#123b38;--ink:#04201d;--ok:#34d399;--err:#fb7185}}
+:root{
+--bg:#f5f6f8;--surface:#fff;--field:#eef0f4;--fg:#14171c;--muted:#6a7280;--line:#e4e7ec;--line2:#d5dae2;
+--ac:#3355e0;--ac-soft:#e8ecff;--on-ac:#fff;--ok:#15803d;--err:#d92d20;--check:#0000000a;
+--r:16px;--r2:10px;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238d95a3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1014;--surface:#16191f;--field:#1e222a;--fg:#e9ecf1;--muted:#8d95a3;--line:#262b34;--line2:#343a46;--ac:#8aa2ff;--ac-soft:#1d2547;--on-ac:#0b1230;--ok:#4ade80;--err:#f97066;--check:#ffffff0d}}
 *{box-sizing:border-box}
-body{margin:0 auto;padding:18px 14px 40px;max-width:680px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0 0 12px}
-h1::before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--ac);margin-right:8px;vertical-align:1px}
-h2{font-size:13px;font-weight:650;margin:0 0 10px}
-h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 7px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
-label{display:block;margin:8px 0 4px;color:var(--muted);font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
-input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;outline:none;transition:.15s}
-input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft);background:var(--surface)}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;padding:28px 16px 56px;max-width:560px;background:var(--bg);color:var(--fg);font:15px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;line-height:1.3;margin:0}
+h2{font-size:15px;font-weight:600;line-height:1.4;margin:0 0 14px}
+h3{font-size:13px;font-weight:600;margin:0 0 10px}
+small{font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Khung */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:14px}
+
+/* Nhãn & ô nhập */
+label{display:block;margin:14px 0 6px;color:var(--muted);font-size:13px;font-weight:500}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;height:42px;padding:0 12px;border:1px solid transparent;border-radius:var(--r2);background:var(--field);color:var(--fg);font:inherit;font-size:14px;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+input:focus,select:focus{border-color:var(--ac);background-color:var(--surface);box-shadow:0 0 0 3px var(--ac-soft)}
 input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
 input[type=file]{display:none}
-button{height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:var(--ac);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:.15s}
-button:hover:not(:disabled){filter:brightness(1.07)}
+input[type=color]{width:44px;height:42px;padding:4px;border:1px solid transparent;border-radius:var(--r2);background:var(--field);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:6px}
+
+/* Nút */
+button{height:42px;padding:0 16px;border:1px solid transparent;border-radius:var(--r2);background:var(--ac);color:var(--on-ac);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s,background .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){opacity:.9}
 button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:not-allowed}
-#keyActions{display:flex;gap:8px;margin-top:8px}
-#keyActions button{flex:1;min-width:0;margin:0}
-.buykey{display:block;width:100%;height:38px;line-height:36px;margin:0 0 10px;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ac);font-size:13px;font-weight:650;transition:.15s}
-.buykey:hover{border-color:var(--ac);background:var(--ac-soft)}
-#bi{display:block;width:100%;height:42px;margin:0;font-size:14px}
-.togbtn{display:block;width:100%;text-align:left;background:var(--surface);border-color:var(--line2);color:var(--fg)}
-.togbtn[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--ac-soft)}
-.msg{font-size:11px;min-height:15px;color:var(--muted);margin-top:8px;text-align:center}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:transparent;border-color:var(--line2);color:var(--fg)}
+button.ghost:hover:not(:disabled){opacity:1;background:var(--field)}
+.togbtn{display:block;width:100%;text-align:left;background:transparent;border-color:var(--line2);color:var(--fg);font-weight:500}
+.togbtn:hover:not(:disabled){opacity:1;background:var(--field)}
+.togbtn[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--ac-soft);font-weight:600}
+.togbtn[aria-pressed=true]:hover:not(:disabled){background:var(--ac-soft)}
+#bi{display:block;width:100%;height:50px;margin:0;font-size:15px;border-radius:12px}
+#buyTurns{text-align:center}
+#btn1{display:flex;align-items:center;justify-content:space-between}
+#btn1::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.55;transition:transform .2s}
+#btn1[aria-pressed=true]::after{transform:rotate(-135deg) translateY(-2px)}
+#redl{display:block;width:100%;margin:0 0 14px;background:transparent;border-color:var(--line2);color:var(--fg)}
+#redl:hover:not(:disabled){opacity:1;background:var(--field)}
+
+/* Thông báo */
+.msg{font-size:13px;min-height:18px;color:var(--muted);margin-top:12px;text-align:center}
 .msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
-.filebtn{display:block;text-align:center;height:36px;line-height:34px;margin:8px 0 5px;border:1px solid var(--line2);border-radius:8px;color:var(--ac);font-size:12px;font-weight:650;cursor:pointer}
-.filebtn:hover{border-color:var(--ac);background:var(--ac-soft)}
-.slot{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;background:var(--bg)}
-.slot.off{opacity:.45;filter:saturate(.4)}
-.slot label{margin:8px 0 4px}
-.slot input[type=file]{display:none}
-.sstat{display:block;min-height:14px;margin-top:6px;font-size:11px;color:var(--muted)}
-.chkrow{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;user-select:none}
-.chkrow span{text-transform:none;letter-spacing:0}
-.chkrow input{appearance:none;position:relative;width:32px;height:18px;flex:0 0 auto;border:0;border-radius:99px;background:var(--line2);margin:0;cursor:pointer;transition:.18s}
-.chkrow input::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.18s}
-.chkrow input:checked{background:var(--ac)}
-.chkrow input:checked::after{transform:translateX(14px)}
-.chkrow input:disabled{cursor:not-allowed}
-#info,#shname1,#dname2,#shstatus1,#dstatus2{font-size:11px;color:var(--muted);margin-top:6px;word-break:break-word}
-.preview{height:56px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;margin:8px 0;background-color:var(--bg);background-image:linear-gradient(45deg,#ffffff18 25%,transparent 25%),linear-gradient(-45deg,#ffffff18 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff18 75%),linear-gradient(-45deg,transparent 75%,#ffffff18 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
-#swatch2{width:94%;height:78%;border-radius:6px;border:1px solid #ffffff66}
-.hexrow{display:flex;gap:7px;align-items:center;margin-top:7px}
-input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);cursor:pointer}
-#hex2{flex:1;min-width:0;font-family:ui-monospace,monospace}
-.channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:8px 0}
-.channels label{margin:0 0 3px;text-align:center}
-.channels input{height:34px;padding:0 3px;text-align:center}
-.shcard{border:1px solid var(--line);border-radius:9px;padding:10px;margin:8px 0;background:var(--surface)}
-.shrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}
-.shrow label{margin:0 0 3px}
-.shcard select,.shcard input{height:32px;padding:0 7px;font-size:12px}
-.shcard input[type=color]{height:32px;padding:2px}
-.owrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.sstat{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+.sstat:empty,#info:empty,.hint:empty{display:none}
+#info,#shname1,#dname2,#shstatus1,#dstatus2{font-size:12px;color:var(--muted);margin-top:10px;word-break:break-word}
+#shstatus1,#dstatus2{display:block}
+.hint{font-size:12px;color:var(--muted);line-height:1.45}
+#dltext{font-size:13px;color:var(--muted);word-break:break-all}
+
+/* Chọn nền tảng, vùng chỉnh sửa */
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plat .togbtn{text-align:center;height:46px}
+#body1{margin-top:14px}
+.slot{margin:0;padding:0;border:0;background:none}
+.slot.off{opacity:.4}
+#wrap2{margin-top:16px}
+.shcard{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0 0;background:transparent}
+.shrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.shrow label{margin:0 0 6px}
+.shcard select,.shcard input{height:38px;padding:0 8px;font-size:13px}
+.shcard select{padding-right:30px;background-position:right 11px center}
+.shcard input[type=color]{width:100%;height:38px;padding:3px}
+.owrow{display:flex;align-items:center;gap:12px;margin:10px 0}
 .owrow input[type=range]{flex:1;min-width:0;accent-color:var(--ac)}
-.owrow input[type=number]{width:66px;height:34px;text-align:center}
-#shcv1{display:block;width:min(100%,104px);height:auto;margin:10px auto;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
-.plat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.plat .togbtn{text-align:center}
-#redl{display:block;width:100%;margin:8px 0}
-#redl[hidden]{display:none}
-#dltext{font-size:12px;color:var(--muted);word-break:break-all}
-@media(max-width:520px){body{padding:14px 10px 32px}.card{padding:12px}.channels{grid-template-columns:repeat(2,1fr)}.shrow{grid-template-columns:1fr 1fr}}
-.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,12,18,.62);backdrop-filter:blur(3px)}
-.modal[hidden]{display:none}
-.modalbox{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.modalbox h2{font-size:16px;margin:0 0 8px}
-.modalbox p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
-.modalbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modalbox input{text-align:center}
-.modalbtns button#keyCancel{background:var(--surface);border:1px solid var(--line2);color:var(--fg)}
-.modalbtns a,.modalbtns button{display:block;height:40px;line-height:38px;padding:0;text-align:center;text-decoration:none;border-radius:8px;font-size:13px;font-weight:650;cursor:pointer}
-.modalbtns a{border:1px solid var(--ac);background:var(--surface);color:var(--ac)}
-.modalbtns a:hover{background:var(--ac-soft)}
+.owrow input[type=number]{width:72px;text-align:center}
+#shh1{max-width:120px}
+#shcv1{display:block;width:min(100%,104px);height:auto;margin:14px auto 8px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+
+/* Công tắc */
+.chkrow{display:flex;align-items:center;gap:12px;margin:0;padding:0;border:0;background:none;color:var(--fg);font-size:15px;font-weight:600;cursor:pointer;user-select:none}
+.chkrow span{text-transform:none;letter-spacing:0}
+.chkrow input{appearance:none;-webkit-appearance:none;position:relative;width:40px;height:24px;flex:0 0 auto;padding:0;border:0;border-radius:99px;background:var(--line2);margin:0;cursor:pointer;transition:background .18s}
+.chkrow input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 2px #0003}
+.chkrow input:checked{background:var(--ac)}
+.chkrow input:checked::after{transform:translateX(16px)}
+.chkrow input:disabled{cursor:not-allowed}
+.chkrow input:focus{box-shadow:none}
+.chkrow input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Chọn màu */
+.preview{height:64px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;margin:14px 0 4px;background-color:var(--surface);background-image:linear-gradient(45deg,var(--check) 25%,transparent 25%),linear-gradient(-45deg,var(--check) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--check) 75%),linear-gradient(-45deg,transparent 75%,var(--check) 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+#swatch2{width:94%;height:74%;border-radius:7px;border:1px solid #ffffff55}
+.hexrow{display:flex;gap:8px;align-items:center;margin-top:12px}
+#hex2{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.channels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.channels label{margin:0 0 6px;text-align:center}
+.channels input{height:40px;padding:0 4px;text-align:center}
+
+/* Tài khoản */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 24px;position:relative;z-index:60}
+.acctwrap{position:relative;flex:0 0 auto}
+.accttoggle{height:auto;min-height:38px;padding:0 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-weight:500;display:flex;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+.accttoggle:hover:not(:disabled){opacity:1;border-color:var(--line2)}
+.accttoggle-title{font-size:12px;font-weight:500;color:var(--muted)}
+.accttoggle-bal{font-size:14px;font-weight:650;color:var(--fg);white-space:nowrap}
+.accttoggle[aria-expanded=true]{border-color:var(--ac)}
+.acctmenu{position:absolute;right:0;top:calc(100% + 8px);width:260px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 12px 32px #00000026;text-align:left;z-index:70}
+.acctname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acctmeta{font-size:12px;color:var(--muted);margin-top:4px}
+.acctmeta b{color:var(--fg);font-weight:600}
+.acctmenu-btns{display:grid;gap:8px;margin-top:14px}
+.acctmenu-btns button{width:100%;height:38px;font-size:13px;background:transparent;border-color:var(--line2);color:var(--fg)}
+.acctmenu-btns button:hover:not(:disabled){opacity:1;background:var(--field)}
+.acctmenu-btns #btnTopup{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+.acctmenu-btns #btnTopup:hover:not(:disabled){opacity:.9;background:var(--ac)}
+
+/* Hộp thoại */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,18,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modalbox{width:100%;max-width:380px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:left;box-shadow:0 24px 60px #00000040}
+.modalbox h2{font-size:18px;font-weight:650;margin:0 0 6px}
+.modalbox p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
+.modalbox input{margin-bottom:10px;text-align:left}
+.modalbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.modalbox .modalbtns{grid-template-columns:1fr}
+.modalbtns a,.modalbtns button{display:flex;align-items:center;justify-content:center;height:44px;padding:0;text-align:center;text-decoration:none;border-radius:var(--r2);font-size:14px;font-weight:600;cursor:pointer}
+.modalbtns a{border:1px solid var(--line2);background:transparent;color:var(--fg)}
+.modalbtns a:hover{background:var(--field)}
+
+/* Tab */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 16px;background:var(--field);border-radius:12px;padding:4px}
+.tabs button{height:34px;background:transparent;color:var(--muted);font-size:13px;font-weight:500;border:0;border-radius:9px}
+.tabs button:hover:not(:disabled){opacity:1;color:var(--fg)}
+.tabs button.active{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:0 1px 2px #0000001a}
+
+/* Huy hiệu, danh sách, nạp tiền */
+.turnbadge{display:inline-flex;align-items:center;gap:6px;background:var(--ac-soft);color:var(--ac);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;margin-bottom:12px}
+.adminlist{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px;text-align:left}
+.adminrow{padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.adminrow:last-child{border-bottom:0}
+.adminrow b{font-size:13px;font-weight:600}
+.adminrow small{color:var(--muted)}
+.adminrow .histdl,.adminrow .adminhist{height:32px;padding:0 12px;font-size:12px;margin:0;background:transparent;border-color:var(--line2);color:var(--fg)}
+.adminrow .histdl:hover:not(:disabled),.adminrow .adminhist:hover:not(:disabled){opacity:1;background:var(--field)}
+.adminhistuser{color:var(--ac);word-break:break-all}
+.adminprice{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:left}
+.adminprice h3{margin:0 0 10px}
+.adminmeta{font-size:12px;color:var(--muted);margin-top:8px}
+.adminmeta b{color:var(--fg)}
+.inline2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inline2 input{margin:0}
+#topupQrWrap{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#topupQr{display:flex;justify-content:center;align-items:center;min-height:220px;margin:0 auto 14px;padding:12px;width:max-content;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:12px}
+#topupQr img,#topupQr canvas{display:block;width:220px!important;height:220px!important;max-width:100%}
+.bankinfo{text-align:left;font-size:13px;background:var(--field);border-radius:12px;padding:4px 14px}
+.bankrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bankrow:last-child{border-bottom:0}
+.bankrow>span:first-child{color:var(--muted);white-space:nowrap}
+.bankrow>span:last-child{text-align:right;word-break:break-all}
+.copybtn{height:26px;padding:0 10px;font-size:11px;margin-left:8px;vertical-align:middle;background:var(--surface);border-color:var(--line2);color:var(--fg)}
+.copybtn:hover:not(:disabled){opacity:1;background:var(--bg)}
+.topupstatus{font-size:13px;margin-top:12px;color:var(--muted)}
+.topupstatus.paid{color:var(--ok);font-weight:600}
+
+@media(max-width:480px){body{padding:20px 12px 40px}.card{padding:16px}.channels{grid-template-columns:repeat(2,1fr)}.modalbox{padding:20px}.acctmenu{width:240px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<h1>Tạo Data Định Vị @Vietdz11</h1>
-<a class="buykey" id="buyKeyBtn" href="https://vietmagic.site" target="_blank" rel="noopener noreferrer">Mua key</a>
-<div id="main">
+<div class="topbar">
+ <h1>Tạo Data Định Vị @Vietdz11</h1>
+ <div class="acctwrap" id="acctBar" hidden>
+  <button id="btnAccount" class="accttoggle" type="button" aria-haspopup="true" aria-expanded="false"><span class="accttoggle-title">Lượt tạo</span><span class="accttoggle-bal" id="acctBtnBal">0 lượt</span></button>
+  <div class="acctmenu" id="acctMenu" hidden>
+   <div class="acctname" id="acctName">Tài khoản</div>
+   <div class="acctmeta">Lượt tạo: <b id="acctTurns">0 lượt</b> · Số dư: <b id="acctBal">0đ</b></div>
+   <div class="acctmeta">Giá 1 lượt: <b id="acctPrice">25.000đ</b></div>
+   <div class="acctmenu-btns">
+    <button id="btnHistory" type="button">Lịch sử</button>
+    <button id="btnTopup" type="button">Mua lượt tạo</button>
+    <button id="btnAdmin" type="button" hidden>Admin</button>
+    <button id="btnLogout" type="button" class="ghost">Đăng xuất</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="main" hidden>
 <div id="app">
 <section class="card">
  <h2>Chọn Định Vị Súng FFVN Phiên Bản Android Hoặc Ios</h2>
@@ -103,7 +210,20 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
    <div id="edit1" hidden>
     <div id="shlayers1"></div>
     <label>Độ dày viền</label>
-    <div class="owrow"><input id="sow1" type="range" min="0" max="20" step="0.1" value="3"><input id="sown1" type="number" min="0" max="20" step="0.1" value="3"></div>
+    <select id="sowm1">
+     <option value="static">Cố định</option>
+     <option value="pulse" selected>Nhịp theo chu kỳ</option>
+    </select>
+    <div id="sowstatic1" hidden>
+     <div class="owrow"><input id="sow1" type="range" min="0" max="20" step="0.1" value="3"><input id="sown1" type="number" min="0" max="20" step="0.1" value="3"></div>
+    </div>
+    <div id="sowpulse1">
+     <div class="shrow" style="margin-top:7px">
+      <div><label>Min</label><input id="sowmin1" type="number" min="0" max="20" step="0.1" value="1"></div>
+      <div><label>Max</label><input id="sowmax1" type="number" min="0" max="20" step="0.1" value="5"></div>
+      <div><label>Chu kỳ (s)</label><input id="sowp1" type="number" min="0.2" max="60" step="0.1" value="2"></div>
+     </div>
+    </div>
     <label>Chiều cao nhân vật</label>
     <div class="owrow"><input id="shh1" type="number" min="0.1" max="5" step="0.05" value="0.85"></div>
     <canvas id="shcv1" width="120" height="240"></canvas>
@@ -139,25 +259,121 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
 </div>
 <section class="card actions">
  <button id="bi" type="button">Tải xuống</button>
+ <button id="buyTurns" type="button" class="togbtn" style="margin-top:8px">Mua lượt tạo</button>
  <div id="msg" class="msg"></div>
+</section>
+<section class="card" id="freeCard" hidden>
+ <h2>Lượt tạo miễn phí</h2>
+ <div class="turnbadge">1 lượt / ngày / tài khoản</div>
+ <div id="freeInfo" class="msg" style="text-align:left"></div>
+ <button id="freeBtn" type="button" class="togbtn">Nhận 1 lượt miễn phí</button>
+ <button id="freeConfirm" type="button" style="margin-top:8px" hidden>Tôi đã vượt link — nhận lượt</button>
 </section>
 </div>
 </div>
 <section class="card" id="dlinfo" hidden>
- <h2>Key đã dùng</h2>
+ <h2>File đã tạo</h2>
  <div id="dltext"></div>
- <div class="msg">Không chỉnh sửa được nữa, chỉ tải lại file đã chỉnh trước đó.</div>
+ <div class="msg">File đã tạo được lưu trong mục Lịch sử để tải lại.</div>
 </section>
 <button id="redl" hidden>Tải lại file</button>
-<div class="modal" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle" hidden>
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="modalbox">
-  <h2 id="keyTitle">Nhập key để tải xuống</h2>
-  <input id="keyIn" type="text" placeholder="VIETMAGIC-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
-  <div id="keyActions"><button id="keyBtn" type="button">Xác nhận</button><button id="pasteKeyBtn" type="button">Dán key</button></div>
-  <div id="keyMsg" class="msg"></div>
-  <div class="modalbtns" style="margin-top:6px"><a id="keyBuy" href="https://vietmagic.site" target="_blank" rel="noopener noreferrer">Mua key</a><button type="button" id="keyCancel">Hủy</button></div>
+  <h2 id="authTitle">Đăng nhập</h2>
+  <div class="tabs"><button type="button" id="tabLogin" class="active">Đăng nhập</button><button type="button" id="tabRegister">Tạo tài khoản</button></div>
+  <div id="loginForm">
+   <input id="loginEmail" type="email" placeholder="Email" autocomplete="email">
+   <input id="loginPass" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+   <div class="modalbtns"><button id="loginBtn" type="button">Đăng nhập</button></div>
+  </div>
+  <div id="registerForm" hidden>
+   <input id="regName" type="text" placeholder="Tên hiển thị" autocomplete="nickname">
+   <input id="regEmail" type="email" placeholder="Email" autocomplete="email">
+   <input id="regPass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" autocomplete="new-password">
+   <div class="modalbtns"><button id="regBtn" type="button">Tạo tài khoản</button></div>
+  </div>
+  <div id="authMsg" class="msg"></div>
+  <p style="font-size:11px;margin:8px 0 0">Mua lượt tạo để sử dụng. Mỗi lần tải xuống sẽ trừ 1 lượt theo giá hiện tại.</p>
  </div>
 </div>
+<div class="modal" id="topupModal" role="dialog" aria-modal="true" aria-labelledby="topupTitle" hidden>
+ <div class="modalbox">
+  <h2 id="topupTitle">Mua lượt tạo</h2>
+  <div class="turnbadge">Lượt hiện có: <b id="topupTurns">0</b> · Số dư: <b id="topupBal">0đ</b></div>
+  <div class="inline2" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">
+   <button type="button" class="togbtn amt" data-amt="25000">25.000đ</button>
+   <button type="button" class="togbtn amt" data-amt="50000">50.000đ</button>
+   <button type="button" class="togbtn amt" data-amt="100000">100.000đ</button>
+   <button type="button" class="togbtn amt" data-amt="250000">250.000đ</button>
+   <button type="button" class="togbtn amt" data-amt="500000">500.000đ</button>
+   <button type="button" class="togbtn amt" data-amt="1000000">1.000.000đ</button>
+  </div>
+  <input id="topupAmt" type="number" min="10000" step="1000" placeholder="Số tiền (VND)" value="25000">
+  <div class="msg" id="topupHint" style="text-align:left"></div>
+  <div class="modalbtns"><button id="topupBtn" type="button">Tạo mã QR</button></div>
+  <div id="topupQrWrap" hidden>
+   <div id="topupQr"></div>
+   <div id="topupBank" class="bankinfo"></div>
+   <div id="topupStatus" class="topupstatus"></div>
+  </div>
+  <div id="topupMsg" class="msg"></div>
+  <div class="modalbtns" style="margin-top:6px"><button type="button" class="ghost" id="topupClose">Đóng</button></div>
+ </div>
+</div>
+<div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle" hidden>
+ <div class="modalbox">
+  <h2 id="adminTitle">Quản trị</h2>
+  <input id="adminTarget" type="text" placeholder="Email hoặc tên người dùng">
+  <input id="adminAmt" type="number" placeholder="Cộng/trừ tiền (VND) — quy ra lượt theo giá" step="1000">
+  <div class="modalbtns" style="margin-top:8px">
+   <button id="adminAddBal" type="button">Cộng tiền</button>
+  </div>
+  <div class="adminprice">
+   <h3>Giá 1 lượt tạo</h3>
+   <div class="inline2" style="grid-template-columns:1fr auto">
+    <input id="adminPrice" type="number" min="1" step="1000" placeholder="Giá mỗi lượt (VND)">
+    <button id="adminSetPrice" type="button">Lưu giá</button>
+   </div>
+   <div class="adminmeta">Giá hiện tại: <b id="adminCurrentPrice">25.000đ</b></div>
+  </div>
+  <div class="inline2" style="margin-top:8px"><input id="adminSearch" type="text" placeholder="Tìm user..."><button id="adminSearchBtn" type="button">Tìm</button></div>
+  <div id="adminMsg" class="msg"></div>
+  <div id="adminList" class="adminlist" hidden></div>
+  <div class="modalbtns" style="margin-top:6px"><button type="button" class="ghost" id="adminClose">Đóng</button></div>
+ </div>
+</div>
+<div class="modal" id="adminHistoryModal" role="dialog" aria-modal="true" aria-labelledby="adminHistTitle" hidden>
+ <div class="modalbox" style="max-width:480px;max-height:calc(100vh - 32px);overflow:auto">
+  <h2 id="adminHistTitle">Lịch sử: <span id="adminHistUser" class="adminhistuser"></span></h2>
+  <div class="tabs"><button type="button" id="adminHistTabGen" class="active">Tạo định vị</button><button type="button" id="adminHistTabTopup">Mua lượt</button></div>
+  <div id="adminHistGen" class="adminlist"></div>
+  <div id="adminHistTopup" class="adminlist" hidden></div>
+  <div id="adminHistMsg" class="msg"></div>
+  <div class="modalbtns" style="margin-top:6px"><button type="button" class="ghost" id="adminHistClose">Đóng</button></div>
+ </div>
+</div>
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+ <div class="modalbox">
+  <h2 id="confirmTitle">Xác nhận tạo file</h2>
+  <p>Mỗi lần tải xuống sẽ trừ <b>1 lượt tạo</b> (<b id="confirmPrice">25.000đ</b>) từ tài khoản.</p>
+  <div class="turnbadge">Lượt còn lại: <b id="confirmBal">0</b></div>
+  <div class="modalbtns" style="grid-template-columns:1fr 1fr">
+   <button id="confirmCancel" type="button" class="ghost">Hủy</button>
+   <button id="confirmOk" type="button">Tạo file (−1 lượt)</button>
+  </div>
+ </div>
+</div>
+<div class="modal" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden>
+ <div class="modalbox" style="max-width:460px">
+  <h2 id="historyTitle">Lịch sử tài khoản</h2>
+  <div class="tabs"><button type="button" id="tabGen" class="active">Tạo định vị</button><button type="button" id="tabTopup">Mua lượt</button></div>
+  <div id="genHistory" class="adminlist"></div>
+  <div id="topupHistory" class="adminlist" hidden></div>
+  <div id="historyMsg" class="msg"></div>
+  <div class="modalbtns" style="margin-top:6px"><button type="button" class="ghost" id="historyClose">Đóng</button></div>
+ </div>
+</div>
+
 <!-- ===== BẢNG THÔNG BÁO TELEGRAM: SỬA LINK NHÓM TẠI href="..." CỦA NÚT "Giảm giá" ===== -->
 <div class="modal" id="tgModal" role="dialog" aria-modal="true" aria-labelledby="tgTitle">
  <div class="modalbox">
@@ -174,6 +390,7 @@ input[type=color]{width:40px;height:36px;padding:3px;border:1px solid var(--line
 document.body.style.overflow='hidden';
 b.onclick=function(){m.hidden=true;document.body.style.overflow=''};})();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const te=new TextEncoder(),td=new TextDecoder();
@@ -328,56 +545,472 @@ function importDump(S,id,text){const o=S.sf.objs.find(x=>x.id===id);if(!o)throw 
  S.mods.set(id,nb);return warn}
 globalThis.UT={lzmaD,lzmaE,R,dv,openFile,rebuild,importDump,parseBundle,parseSF,lz4e,lz4d,objBytes};
 
-/* Điền thông tin Supabase project của bạn vào 2 dòng dưới */
+/* ================= SUPABASE + TÀI KHOẢN ================= */
 const SB_URL='https://yezjicprwkrfyaskzkuc.supabase.co';
 const SB_ANON='sb_publishable_fPEHVH_ZEDTXZigm4r4FKQ_3pxcFw9n';
 const sb=(window.supabase&&SB_URL&&SB_ANON)?supabase.createClient(SB_URL,SB_ANON):null;
-/* --- patched: bo qua key check (server RPC) --- */
-if(sb){sb.rpc=async()=>({data:true,error:null});}
-if(typeof document!=='undefined'){
+const PAYOS_CREATE_URL=SB_URL+'/functions/v1/payos-create';
 const $=i=>document.getElementById(i);
-let S=null,fname='';const log=t=>{const e=$('msg');e.textContent=t;e.className='msg'+(/Lỗi|LỖI|Không |chưa |Thiếu |không /.test(t)?' err':/OK|đã lưu/.test(t)?' ok':'')};
-let activated=false,locked=false,activeKey='FREE',lastOut=null;
-const keyMsg=(t,ok)=>{const e=$('keyMsg');e.textContent=t;e.className='msg'+(ok?' ok':(/Lỗi|Không |không |chưa /.test(t)?' err':''))};
-const openKey=()=>{$('keyMsg').textContent='';$('keyMsg').className='msg';$('keyModal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('keyIn').focus(),50)};
-const closeKey=()=>{$('keyModal').hidden=true;document.body.style.overflow=''};
-const hideBuyKey=()=>{const b=$('buyKeyBtn');if(b)b.hidden=true};
-try{hideBuyKey()}catch(e){}
-$('pasteKeyBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('Trình duyệt không hỗ trợ dán tự động');const t=await navigator.clipboard.readText();if(!t.trim())return keyMsg('Clipboard đang trống.');$('keyIn').value=t.trim();$('keyIn').focus();keyMsg('Đã dán key.')}catch(e){keyMsg('Không thể đọc clipboard. Hãy nhấn giữ ô nhập key và chọn Dán.')}};
-const lockApp=()=>{locked=true;document.querySelectorAll('#main input,#main button,#main select').forEach(e=>e.disabled=true)};
-$('redl').onclick=()=>{if(lastOut)save(lastOut[0],lastOut[1])};
-const dbOpen=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('Không có IndexedDB'));const q=indexedDB.open('uabe-mini',1);q.onupgradeneeded=()=>q.result.createObjectStore('out');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const dbGet=async k=>{const d=await dbOpen();return new Promise((ok,no)=>{const r=d.transaction('out').objectStore('out').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
-const dbPut=async(k,v)=>{const d=await dbOpen();return new Promise((ok,no)=>{const t=d.transaction('out','readwrite');t.objectStore('out').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})};
-const kid=async k=>{try{return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('uabe:'+k))))}catch(e){return'k:'+k}};
-const usedGet=()=>{try{return JSON.parse(localStorage.getItem('uabe_used')||'[]')}catch(e){return[]}};
-const usedAdd=id=>{try{const a=usedGet();if(!a.includes(id)){a.push(id);localStorage.setItem('uabe_used',JSON.stringify(a))}}catch(e){}};
-const showDlOnly=rec=>{
- activated=true;activeKey='';lockApp();hideBuyKey();
- lastOut=[new Uint8Array(rec.data),rec.name];
- $('main').hidden=true;closeKey();
- $('dltext').textContent=rec.name+' · '+(rec.data.byteLength/1048576).toFixed(1)+' MB · '+new Date(rec.time).toLocaleString('vi-VN');
- $('dlinfo').hidden=false;$('redl').hidden=false;
+const fmtVnd=n=>Number(n||0).toLocaleString('vi-VN')+'đ';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user=null,profile=null,S=null,fname='',lastOut=null,currentUserId=null,currentPlat='',appConfig={create_price:25000};
+const log=t=>{const e=$('msg');e.textContent=t;e.className='msg'+(/Lỗi|LỖI|Không |chưa |Thiếu |không /.test(t)?' err':/OK|thành công|đã lưu/.test(t)?' ok':'')};
+const setMsg=(id,t,ok)=>{const e=$(id);if(!e)return;e.textContent=t||'';e.className='msg'+(ok?' ok':(/Lỗi|Không |không |chưa |Thiếu /.test(t||'')?' err':''))};
+const setBusy=(btn,on,text)=>{if(!btn)return;if(on){if(!btn.disabled)btn.dataset.old=btn.textContent;btn.textContent=text||'Đang xử lý...';btn.disabled=true}else{btn.textContent=btn.dataset.old||btn.textContent;btn.disabled=false}};
+
+function showAuth(){$('authModal').hidden=false;document.body.style.overflow='hidden'}
+function hideAuth(){$('authModal').hidden=true;document.body.style.overflow=''}
+function setAccountMenu(open){
+ $('acctMenu').hidden=!open;
+ $('btnAccount').setAttribute('aria-expanded',String(!!open));
+}
+$('btnAccount').onclick=e=>{e.stopPropagation();setAccountMenu($('acctMenu').hidden)};
+document.addEventListener('click',e=>{if(!$('acctBar').hidden&&!$('acctBar').contains(e.target))setAccountMenu(false)});
+document.querySelectorAll('#acctMenu button').forEach(b=>b.addEventListener('click',()=>setAccountMenu(false)));
+const turnsOf=p=>{const pr=Number(appConfig.create_price||0);return pr>0?Math.max(0,Math.floor(Number(p?.balance??0)/pr)):0};
+function updateTopupHint(){
+ const e=$('topupHint');if(!e)return;
+ const amt=Math.round(Number($('topupAmt')?.value||0)),price=Number(appConfig.create_price||0);
+ e.textContent=(price>0&&amt>0)?(fmtVnd(amt)+' ≈ '+Math.floor(amt/price)+' lượt tạo'):'';
+}
+function renderProfile(){
+ const name=profile?.username||user?.email||'Tài khoản';
+ const price=Number(appConfig.create_price||0),turns=turnsOf(profile);
+ $('acctName').textContent=name;
+ $('acctBal').textContent=fmtVnd(profile?.balance);
+ $('acctTurns').textContent=turns+' lượt';
+ $('acctBtnBal').textContent=turns+' lượt';
+ $('acctPrice').textContent=fmtVnd(price);
+ $('btnAdmin').hidden=profile?.role!=='admin';
+ $('topupBal').textContent=fmtVnd(profile?.balance);
+ const tt=$('topupTurns');if(tt)tt.textContent=turns;
+ $('adminCurrentPrice').textContent=fmtVnd(price);
+ updateTopupHint();
+ updateDownloadBtn();
+}
+function updateDownloadBtn(){
+ const turns=turnsOf(profile);
+ const can=!user||turns>0;
+ $('bi').disabled=!!user&&!can;
+ $('bi').textContent=user?(can?'Tải xuống (1 lượt)':'Hết lượt — mua thêm lượt'):'Tải xuống';
+}
+async function refreshAppConfig(){
+ try{
+  const cfg=await sb.rpc('get_app_config');
+  if(!cfg.error&&cfg.data){const c=Array.isArray(cfg.data)?cfg.data[0]:cfg.data;if(c&&c.create_price!=null)appConfig={...appConfig,...c}}
+ }catch(e){}
+}
+async function refreshProfile(){
+ if(!user)return;
+ try{
+  const {data,error}=await sb.rpc('ensure_profile',{p_username:user.user_metadata?.username||null});
+  if(error)throw error;
+  profile=Array.isArray(data)?data[0]:data;
+  await refreshAppConfig();
+  renderProfile();
+ }catch(e){
+  console.error(e);
+  setMsg('authMsg','Lỗi tải hồ sơ: '+e.message+'. Kiểm tra bảng profiles/RPC trong Supabase.',false);
+ }
+}
+async function afterSession(session){
+ if(session?.user){
+  user=session.user;currentUserId=user.id;
+  hideAuth();
+  $('acctBar').hidden=false;$('main').hidden=false;
+  await refreshProfile();
+  refreshFree();
+ }else{
+  user=null;profile=null;currentUserId=null;S=null;lastOut=null;topupCurrent=null;
+  ['topupModal','adminModal','adminHistoryModal','historyModal','confirmModal'].forEach(id=>{if(!$(id).hidden)closeModal(id)});
+  stopTopupPoll();setAccountMenu(false);
+  $('acctBar').hidden=true;$('main').hidden=true;$('dlinfo').hidden=true;$('redl').hidden=true;$('freeCard').hidden=true;
+  renderProfile();showAuth();
+ }
+}
+if(sb){
+ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>afterSession(session),0)});
+ sb.auth.getSession().then(({data})=>{if(!currentUserId)afterSession(data.session)}).catch(()=>showAuth());
+}else{
+ setMsg('authMsg','Chưa cấu hình Supabase.',false);
+}
+$('tabLogin').onclick=()=>{$('tabLogin').classList.add('active');$('tabRegister').classList.remove('active');$('loginForm').hidden=false;$('registerForm').hidden=true};
+$('tabRegister').onclick=()=>{$('tabRegister').classList.add('active');$('tabLogin').classList.remove('active');$('registerForm').hidden=false;$('loginForm').hidden=true};
+$('loginBtn').onclick=async()=>{
+ if(!sb)return setMsg('authMsg','Chưa cấu hình Supabase.');
+ const email=$('loginEmail').value.trim(),pass=$('loginPass').value;
+ if(!email||!pass)return setMsg('authMsg','Nhập email và mật khẩu.');
+ setBusy($('loginBtn'),true,'Đang đăng nhập...');setMsg('authMsg','');
+ const {error}=await sb.auth.signInWithPassword({email,password:pass});
+ setBusy($('loginBtn'),false);
+ if(error)setMsg('authMsg','Lỗi: '+error.message,false);
 };
-$('keyBtn').onclick=async()=>{
- const k=$('keyIn').value.trim().toUpperCase();
- if(!k)return keyMsg('Lỗi: nhập key.');
- const kh=await kid(k);let rec=null;try{rec=await dbGet(kh)}catch(e){}
- if(rec&&rec.data)return showDlOnly(rec);
- if(usedGet().includes(kh))return keyMsg('Lỗi: key này đã dùng trên máy này, không còn file lưu để tải lại.');
- if(!sb)return keyMsg('Lỗi: chưa cấu hình Supabase.');
- keyMsg('Đang kiểm tra...');$('keyBtn').disabled=true;
- const {data,error}=await sb.rpc('check_uabe_key',{p_key:k});
- if(error){$('keyBtn').disabled=false;return keyMsg('Lỗi: '+error.message)}
- if(!data){$('keyBtn').disabled=false;return keyMsg('Lỗi: key không hợp lệ hoặc đã dùng (máy này không có file đã lưu để tải lại).');}
- activeKey=k;activated=true;hideBuyKey();
- keyMsg('Key hợp lệ — đang tạo file...',true);$('keyBtn').disabled=false;
- closeKey();await runImport();
+$('regBtn').onclick=async()=>{
+ if(!sb)return setMsg('authMsg','Chưa cấu hình Supabase.');
+ const name=$('regName').value.trim(),email=$('regEmail').value.trim(),pass=$('regPass').value;
+ if(!name)return setMsg('authMsg','Nhập tên hiển thị.');
+ if(!email)return setMsg('authMsg','Nhập email.');
+ if(pass.length<6)return setMsg('authMsg','Mật khẩu tối thiểu 6 ký tự.');
+ setBusy($('regBtn'),true,'Đang tạo...');setMsg('authMsg','');
+ const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{username:name}}});
+ setBusy($('regBtn'),false);
+ if(error)return setMsg('authMsg','Lỗi: '+error.message,false);
+ if(!data.session)return setMsg('authMsg','Đã tạo tài khoản. Hãy mở email xác nhận rồi đăng nhập.',true);
 };
-$('keyIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('keyBtn').click()});
-$('keyCancel').onclick=closeKey;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('keyModal').hidden)closeKey()});
+$('btnLogout').onclick=async()=>{if(sb)await sb.auth.signOut();};
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('regPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('regBtn').click()});
+
+/* ================= MODAL ================= */
+const openModal=id=>{$(id).hidden=false;document.body.style.overflow='hidden'};
+const closeModal=id=>{if(id==='topupModal'){topupCreateToken++;stopTopupPoll()}$(id).hidden=true;if(![...document.querySelectorAll('.modal')].some(m=>!m.hidden))document.body.style.overflow=''};
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='authModal')closeModal(m.id)}));
+[['topupClose','topupModal'],['adminClose','adminModal'],['adminHistClose','adminHistoryModal'],['historyClose','historyModal']].forEach(([b,m])=>{const el=$(b);if(el)el.onclick=()=>closeModal(m)});
+/* ================= NẠP TIỀN PAYOS (QR TRỰC TIẾP) ================= */
+const BANK_NAMES={
+ '970436':'Vietcombank','970415':'VietinBank','970418':'BIDV','970405':'Agribank','970407':'Techcombank',
+ '970422':'MB Bank','970416':'ACB','970432':'VPBank','970423':'TPBank','970443':'SHB','970441':'VIB',
+ '970426':'MSB','970448':'OCB','970454':'BVBank','970400':'Sacombank','970437':'HDBank','970429':'SCB',
+ '970431':'Eximbank','970440':'SeABank','970449':'LPBank','970452':'KienLongBank','970430':'PGBank',
+ '970414':'OceanBank','970412':'PVcomBank','970409':'BaoVietBank','970428':'Nam A Bank','970425':'ABBank',
+ '970406':'DongA Bank','970403':'Saigonbank','970427':'VietABank','970438':'Bac A Bank','970433':'VietBank'
+};
+let topupCurrent=null,topupPollTimer=null,topupPollCode=null,topupCreateToken=0;
+function stopTopupPoll(){
+ if(topupPollTimer){clearTimeout(topupPollTimer);topupPollTimer=null}
+ topupPollCode=null;
+}
+function clearTopupQrView(){
+ stopTopupPoll();
+ $('topupQrWrap').hidden=true;
+ $('topupQr').innerHTML='';
+ $('topupBank').innerHTML='';
+ $('topupStatus').textContent='';
+ $('topupStatus').className='topupstatus';
+}
+async function copyText(text,btn){
+ const v=String(text||'');if(!v)return;
+ try{await navigator.clipboard.writeText(v)}
+ catch(e){
+  const ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(_){}
+  ta.remove();
+ }
+ if(btn){const old=btn.textContent;btn.textContent='Đã copy';setTimeout(()=>{btn.textContent=old},1200)}
+}
+function renderTopupQr(j,amount,orderCode){
+ const bin=String(j.bin||''),acc=String(j.accountNumber||''),name=String(j.accountName||'');
+ const desc=String(j.description||orderCode||''),amt=Number(j.amount||amount||0);
+ const bank=BANK_NAMES[bin]||(bin?('BIN '+bin):'—');
+ $('topupQrWrap').hidden=false;
+ $('topupQr').innerHTML='';
+ if(typeof QRCode==='undefined'){
+  $('topupQr').innerHTML='<div class="msg err">Không tải được thư viện QR. Vui lòng chuyển khoản theo thông tin bên dưới.</div>';
+ }else{
+  new QRCode($('topupQr'),{text:String(j.qrCode||''),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+ }
+ $('topupBank').innerHTML=
+  '<div class="bankrow"><span>Ngân hàng</span><span><b>'+esc(bank)+'</b></span></div>'+
+  '<div class="bankrow"><span>Số tài khoản</span><span><b>'+esc(acc)+'</b><button type="button" class="copybtn" data-copy="'+esc(acc)+'">Copy</button></span></div>'+
+  '<div class="bankrow"><span>Chủ tài khoản</span><span><b>'+esc(name)+'</b></span></div>'+
+  '<div class="bankrow"><span>Số tiền</span><span><b>'+fmtVnd(amt)+'</b><button type="button" class="copybtn" data-copy="'+esc(String(amt))+'">Copy</button></span></div>'+
+  '<div class="bankrow"><span>Nội dung</span><span><b>'+esc(desc)+'</b><button type="button" class="copybtn" data-copy="'+esc(desc)+'">Copy</button></span></div>'+
+  '<div class="bankrow"><span>Quy đổi</span><span><b>'+Math.floor(amt/Math.max(1,Number(appConfig.create_price||1)))+' lượt tạo</b></span></div>';
+ $('topupBank').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy,b));
+ $('topupStatus').className='topupstatus';
+ $('topupStatus').textContent='Đang chờ thanh toán...';
+}
+function startTopupPoll(code){
+ stopTopupPoll();topupPollCode=code;
+ let tries=0;
+ const tick=async()=>{
+  if(topupPollCode!==code)return;
+  tries++;
+  try{
+   const {data,error}=await sb.rpc('check_topup',{p_order_code:code});
+   if(topupPollCode!==code)return;
+   if(!error&&data){
+    const st=Array.isArray(data)?data[0]:data;
+    if(st&&st.status==='paid'){
+     if(topupCurrent&&topupCurrent.orderCode===code)topupCurrent.status='paid';
+     $('topupStatus').className='topupstatus paid';
+     $('topupStatus').textContent='Đã thanh toán. Lượt đã được cộng vào tài khoản.';
+     stopTopupPoll();
+     await refreshProfile();
+     setMsg('topupMsg','Đã cộng '+fmtVnd(st.amount)+' → '+turnsOf(profile)+' lượt tạo.',true);
+     return;
+    }
+    if(st&&st.status==='cancelled'){
+     if(topupCurrent&&topupCurrent.orderCode===code)topupCurrent.status='cancelled';
+     $('topupStatus').className='topupstatus';
+     $('topupStatus').textContent='Đơn nạp đã bị hủy.';
+     stopTopupPoll();
+     return;
+    }
+   }
+  }catch(e){}
+  if(topupPollCode===code){
+   if(tries<100)topupPollTimer=setTimeout(tick,3000);
+   else{$('topupStatus').textContent='Chưa nhận được thanh toán. Bấm "Tạo mã QR" nếu cần mã mới.';stopTopupPoll()}
+  }
+ };
+ topupPollTimer=setTimeout(tick,1500);
+}
+async function createTopupQr(force){
+ const token=++topupCreateToken;
+ const amount=Math.round(Number($('topupAmt').value));
+ if(!(amount>=10000))return setMsg('topupMsg','Số tiền tối thiểu 10.000đ.',false);
+ if(!sb||!user)return setMsg('topupMsg','Chưa đăng nhập.',false);
+ if(!force&&topupCurrent&&topupCurrent.amount===amount&&topupCurrent.status==='pending'&&topupCurrent.data){
+  renderTopupQr(topupCurrent.data,amount,topupCurrent.orderCode);
+  startTopupPoll(topupCurrent.orderCode);
+  setMsg('topupMsg','Mã QR đang chờ thanh toán.',true);
+  return;
+ }
+ stopTopupPoll();topupCurrent=null;clearTopupQrView();
+ setBusy($('topupBtn'),true,'Đang tạo QR...');setMsg('topupMsg','');
+ try{
+  const {data:order,error}=await sb.rpc('create_topup',{p_amount:amount});
+  if(error)throw new Error(error.message);
+  if(token!==topupCreateToken)return;
+  const o=Array.isArray(order)?order[0]:order;
+  if(!o||!o.order_code)throw new Error('Không tạo được đơn nạp.');
+  const {data:{session}}=await sb.auth.getSession();
+  if(token!==topupCreateToken)return;
+  const retUrl=/^https?:/.test(location.href)?location.origin+location.pathname:'https://payos.vn';
+  const res=await fetch(PAYOS_CREATE_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_ANON},body:JSON.stringify({orderCode:o.order_code,amount:o.amount,returnUrl:retUrl,cancelUrl:retUrl})});
+  const j=await res.json().catch(()=>({}));
+  if(token!==topupCreateToken)return;
+  if(!res.ok||!j.qrCode)throw new Error(j.error||('Lỗi PayOS ('+res.status+')'));
+  const orderCode=Number(j.orderCode??o.order_code);
+  const full={...j,orderCode,amount:Number(j.amount??o.amount??amount),description:String(j.description??orderCode)};
+  topupCurrent={amount,orderCode,status:'pending',data:full};
+  renderTopupQr(full,amount,orderCode);
+  setMsg('topupMsg','Quét mã QR hoặc chuyển khoản đúng nội dung. Hệ thống tự cộng lượt khi nhận được.',true);
+  startTopupPoll(orderCode);
+ }catch(e){if(token===topupCreateToken)setMsg('topupMsg','Lỗi: '+e.message,false)}
+ finally{if(token===topupCreateToken)setBusy($('topupBtn'),false)}
+}
+$('btnTopup').onclick=()=>{
+ setAccountMenu(false);renderProfile();clearTopupQrView();setMsg('topupMsg','Chọn số tiền rồi bấm Tạo mã QR.');openModal('topupModal');
+};
+$('buyTurns').onclick=()=>$('btnTopup').click();
+document.querySelectorAll('.amt').forEach(b=>b.onclick=()=>{
+ $('topupAmt').value=b.dataset.amt;updateTopupHint();clearTopupQrView();setMsg('topupMsg','Chọn số tiền rồi bấm Tạo mã QR.');
+});
+$('topupBtn').onclick=()=>createTopupQr(false);
+$('topupAmt').addEventListener('input',updateTopupHint);
+$('topupAmt').addEventListener('change',()=>{updateTopupHint();clearTopupQrView();setMsg('topupMsg','Chọn số tiền rồi bấm Tạo mã QR.')});
+$('topupAmt').addEventListener('keydown',e=>{if(e.key==='Enter')createTopupQr(false)});
+
+/* ================= LƯỢT TẠO MIỄN PHÍ (1 lượt/ngày, qua link Layma) ================= */
+let freeToken=null,freeBusy=false,freeLinkId=null;
+try{const v=sessionStorage.getItem('free_link_id');if(v)freeLinkId=Number(v)||null}catch(e){}
+function readFreeToken(){
+ try{
+  const u=new URL(location.href),t=u.searchParams.get('free');
+  if(t){freeToken=t;sessionStorage.setItem('free_token',t);u.searchParams.delete('free');history.replaceState(null,'',u.toString());return true}
+  const saved=sessionStorage.getItem('free_token');
+  if(saved)freeToken=saved;
+ }catch(e){}
+ return false;
+}
+readFreeToken();
+async function refreshFree(){
+ if(!sb||!user){$('freeCard').hidden=true;return}
+ try{
+  const {data,error}=await sb.rpc('free_turn_status');
+  if(error)throw error;
+  const r=(Array.isArray(data)?data[0]:data)||{};
+  $('freeCard').hidden=false;
+  const claimed=!!r.claimed;
+  $('freeInfo').textContent=claimed?'Hôm nay bạn đã nhận lượt miễn phí rồi. Quay lại vào ngày mai.':'Mỗi ngày bạn được 1 lượt miễn phí. Vượt link Layma để nhận.';
+  $('freeBtn').hidden=claimed;
+  $('freeConfirm').hidden=claimed||!freeToken;
+  if(!claimed&&freeToken)$('freeInfo').textContent='Bạn đã vượt link. Bấm "Tôi đã vượt link — nhận lượt" để cộng vào tài khoản.';
+ }catch(e){$('freeCard').hidden=true}
+}
+$('freeBtn').onclick=async()=>{
+ if(freeBusy||!sb||!user)return;
+ freeBusy=true;setBusy($('freeBtn'),true,'Đang lấy link...');
+ try{
+  const {data,error}=await sb.rpc('get_free_link',{p_prev_id:freeLinkId});
+  if(error)throw error;
+  const r=(Array.isArray(data)?data[0]:data)||{};
+  if(r.claimed){$('freeBtn').hidden=true;$('freeInfo').textContent=r.message||'Hôm nay bạn đã nhận lượt miễn phí rồi.';return}
+  if(!r.ok||!r.short_link)throw new Error(r.message||'Chưa có link miễn phí.');
+  freeLinkId=Number(r.link_id)||null;
+  try{sessionStorage.setItem('free_link_id',freeLinkId?String(freeLinkId):'')}catch(_){}
+  window.open(r.short_link,'_blank','noopener');
+  $('freeInfo').textContent='Hoàn tất link Layma ở tab vừa mở. Tab đó sẽ tự hiện nút nhận lượt.';
+ }catch(e){setMsg('freeInfo','Lỗi: '+e.message,false)}
+ finally{freeBusy=false;setBusy($('freeBtn'),false)}
+};
+$('freeConfirm').onclick=async()=>{
+ if(freeBusy||!freeToken)return;
+ freeBusy=true;setBusy($('freeConfirm'),true,'Đang nhận...');
+ try{
+  const {data,error}=await sb.rpc('claim_free_turn',{p_token:freeToken});
+  if(error)throw error;
+  const r=(Array.isArray(data)?data[0]:data)||{};
+  if(!r.ok)throw new Error(r.message||'Không nhận được lượt.');
+  freeToken=null;freeLinkId=null;$('freeConfirm').hidden=true;
+  try{sessionStorage.removeItem('free_token');sessionStorage.removeItem('free_link_id')}catch(_){}
+  profile={...profile,balance:Number(r.balance??profile?.balance??0)};
+  renderProfile();
+  await refreshFree();
+  setMsg('freeInfo','Đã cộng '+(r.amount?fmtVnd(r.amount):'1 lượt')+'. Bạn có '+turnsOf(profile)+' lượt.',true);
+ }catch(e){setMsg('freeInfo','Lỗi: '+e.message,false)}
+ finally{freeBusy=false;setBusy($('freeConfirm'),false)}
+};
+
+/* ================= LỊCH SỬ ================= */
+$('btnHistory').onclick=()=>{setMsg('historyMsg','');openModal('historyModal');loadHistory()};
+$('tabGen').onclick=()=>{$('tabGen').classList.add('active');$('tabTopup').classList.remove('active');$('genHistory').hidden=false;$('topupHistory').hidden=true};
+$('tabTopup').onclick=()=>{$('tabTopup').classList.add('active');$('tabGen').classList.remove('active');$('topupHistory').hidden=false;$('genHistory').hidden=true};
+const histDate=v=>v?new Date(v).toLocaleString('vi-VN'):'';
+const histSize=n=>{n=Number(n||0);return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'};
+const topupStatus=s=>({paid:'Đã thanh toán',pending:'Chờ thanh toán',cancelled:'Đã hủy'}[s]||s||'—');
+async function loadHistory(){if(!sb||!user)return;setMsg('historyMsg','Đang tải...');await Promise.all([loadGenHistory(),loadTopupHistory()]);setMsg('historyMsg','')}
+const genRowHtml=g=>{
+ const dl=g.storage_path?'<div style="margin-top:7px"><button type="button" class="histdl" data-path="'+esc(g.storage_path)+'" data-name="'+esc(g.file_name)+'">Tải lại</button></div>':'';
+ return '<div class="adminrow"><b>'+esc(g.file_name||'File')+'</b><br><small>'+histDate(g.created_at)+' · '+esc(g.platform||'')+' · '+histSize(g.size_bytes)+' · '+fmtVnd(g.price)+' (1 lượt)</small>'+dl+'</div>';
+};
+const topupRowHtml=t=>'<div class="adminrow"><b>'+fmtVnd(t.amount)+'</b> · '+topupStatus(t.status)+'<br><small>Mã đơn '+esc(t.order_code)+' · '+histDate(t.paid_at||t.created_at)+'</small></div>';
+const bindHistDownloads=(box,msgId)=>box.querySelectorAll('.histdl').forEach(b=>b.onclick=()=>downloadHistory(b.dataset.path,b.dataset.name,b,msgId));
+async function loadGenHistory(){
+ const box=$('genHistory');
+ try{
+  const {data,error}=await sb.from('generations').select('id,file_name,size_bytes,price,platform,created_at,storage_path').order('created_at',{ascending:false}).limit(50);
+  if(error)throw new Error(error.message);
+  const rows=Array.isArray(data)?data:[];
+  box.innerHTML=rows.length?rows.map(genRowHtml).join(''):'<div class="adminrow">Chưa có file nào.</div>';
+  bindHistDownloads(box,'historyMsg');
+ }catch(e){box.innerHTML='<div class="adminrow">Lỗi: '+esc(e.message)+'</div>'}
+}
+async function loadTopupHistory(){
+ const box=$('topupHistory');
+ try{
+  const {data,error}=await sb.from('topups').select('order_code,amount,status,created_at,paid_at').eq('status','paid').order('created_at',{ascending:false}).limit(50);
+  if(error)throw new Error(error.message);
+  const rows=Array.isArray(data)?data:[];
+  box.innerHTML=rows.length?rows.map(topupRowHtml).join(''):'<div class="adminrow">Chưa có giao dịch nạp tiền thành công.</div>';
+ }catch(e){box.innerHTML='<div class="adminrow">Lỗi: '+esc(e.message)+'</div>'}
+}
+async function downloadHistory(path,name,btn,msgId='historyMsg'){
+ if(!sb||!path)return;
+ setBusy(btn,true,'Đang lấy...');setMsg(msgId,'');
+ try{
+  const {data,error}=await sb.storage.from('uabe-history').createSignedUrl(path,300);
+  if(error)throw new Error(error.message);
+  const r=await fetch(data.signedUrl);
+  if(!r.ok)throw new Error('Không tải được file ('+r.status+')');
+  save(await r.blob(),name||'data.bin');
+  setMsg(msgId,'Đã tải lại file.',true);
+ }catch(e){setMsg(msgId,'Lỗi: '+e.message,false)}
+ finally{setBusy(btn,false)}
+}
+
+/* ================= ADMIN ================= */
+$('btnAdmin').onclick=()=>{setMsg('adminMsg','');$('adminPrice').value=Number(appConfig.create_price||0);$('adminCurrentPrice').textContent=fmtVnd(appConfig.create_price);openModal('adminModal');adminSearch()};
+async function adminAddBalance(){
+ if(!sb||!user)return;
+ const target=$('adminTarget').value.trim();
+ if(!target)return setMsg('adminMsg','Nhập email hoặc tên người dùng.');
+ const amount=Math.round(Number($('adminAmt').value));
+ if(!Number.isFinite(amount)||amount===0)return setMsg('adminMsg','Nhập số tiền cần cộng (có thể âm để trừ).');
+ const btn=$('adminAddBal');
+ setBusy(btn,true,'Đang cộng...');setMsg('adminMsg','');
+ try{
+  const {data,error}=await sb.rpc('admin_add_balance',{p_target:target,p_amount:amount});
+  if(error)throw new Error(error.message);
+  const r=Array.isArray(data)?data[0]:data;
+  setMsg('adminMsg','Đã cập nhật '+target+': số dư '+fmtVnd(r?.balance)+'.',true);
+  await adminSearch();
+  await refreshProfile();
+ }catch(e){setMsg('adminMsg','Lỗi: '+e.message,false)}
+ finally{setBusy(btn,false)}
+}
+$('adminAddBal').onclick=adminAddBalance;
+async function adminSetPrice(){
+ if(!sb||!user)return;
+ const price=Math.round(Number($('adminPrice').value));
+ if(!Number.isFinite(price)||price<=0)return setMsg('adminMsg','Nhập giá lớn hơn 0.',false);
+ const btn=$('adminSetPrice');
+ setBusy(btn,true,'Đang lưu...');setMsg('adminMsg','');
+ try{
+  const {data,error}=await sb.rpc('admin_set_price',{p_price:price});
+  if(error)throw new Error(error.message);
+  const r=Array.isArray(data)?data[0]:data;
+  appConfig={...appConfig,create_price:Number(r?.create_price??price)};
+  $('adminPrice').value=Number(appConfig.create_price);
+  $('adminCurrentPrice').textContent=fmtVnd(appConfig.create_price);
+  renderProfile();
+  setMsg('adminMsg','Đã đổi giá tạo file thành '+fmtVnd(appConfig.create_price)+'.',true);
+ }catch(e){setMsg('adminMsg','Lỗi: '+e.message,false)}
+ finally{setBusy(btn,false)}
+}
+$('adminSetPrice').onclick=adminSetPrice;
+async function adminSearch(){
+ const q=$('adminSearch').value.trim();
+ if(!sb)return;
+ try{
+  const {data,error}=await sb.rpc('admin_search_users',{p_query:q});
+  if(error)throw new Error(error.message);
+  const rows=Array.isArray(data)?data:[];
+  $('adminList').hidden=false;
+  $('adminList').innerHTML=rows.length?rows.map(u=>'<div class="adminrow"><b>'+esc(u.username||'(chưa đặt tên)')+'</b> · '+esc(u.email||'')+'<br><small>Số dư: '+fmtVnd(u.balance)+' · '+(u.role==='admin'?'Admin':'User')+'</small><div style="margin-top:7px"><button type="button" class="adminhist" data-id="'+esc(u.id)+'" data-name="'+esc(u.username||u.email||u.id)+'">Xem lịch sử</button></div></div>').join(''):'<div class="adminrow">Không thấy user.</div>';
+  $('adminList').querySelectorAll('.adminhist').forEach(b=>b.onclick=()=>openAdminHistory(b.dataset.id,b.dataset.name));
+ }catch(e){setMsg('adminMsg','Lỗi tìm: '+e.message,false)}
+}
+$('adminSearchBtn').onclick=adminSearch;
+$('adminSearch').addEventListener('keydown',e=>{if(e.key==='Enter')adminSearch()});
+
+let adminHistData={generations:[],topups:[]};
+const setAdminHistTab=t=>{
+ const gen=t==='gen';
+ $('adminHistTabGen').classList.toggle('active',gen);
+ $('adminHistTabTopup').classList.toggle('active',!gen);
+ $('adminHistGen').hidden=!gen;
+ $('adminHistTopup').hidden=gen;
+};
+$('adminHistTabGen').onclick=()=>setAdminHistTab('gen');
+$('adminHistTabTopup').onclick=()=>setAdminHistTab('topup');
+function renderAdminHistory(){
+ const gbox=$('adminHistGen'),tbox=$('adminHistTopup');
+ gbox.innerHTML=adminHistData.generations.length?adminHistData.generations.map(genRowHtml).join(''):'<div class="adminrow">Chưa có file nào.</div>';
+ tbox.innerHTML=adminHistData.topups.length?adminHistData.topups.map(topupRowHtml).join(''):'<div class="adminrow">Chưa có giao dịch nạp tiền thành công.</div>';
+ bindHistDownloads(gbox,'adminHistMsg');
+}
+async function openAdminHistory(id,name){
+ if(!sb||!user)return;
+ if(!id)return setMsg('adminMsg','Không tìm thấy user.',false);
+ $('adminHistUser').textContent=name||id;
+ setAdminHistTab('gen');
+ $('adminHistGen').innerHTML='<div class="adminrow">Đang tải...</div>';
+ $('adminHistTopup').innerHTML='';
+ setMsg('adminHistMsg','');
+ openModal('adminHistoryModal');
+ try{
+  const {data,error}=await sb.rpc('admin_user_history',{p_user_id:id});
+  if(error)throw new Error(error.message);
+  const r=Array.isArray(data)?data[0]:data||{};
+  const u=r.user||{};
+  if(u.username||u.email)$('adminHistUser').textContent=u.username||u.email;
+  adminHistData={
+   generations:Array.isArray(r.generations)?r.generations:[],
+   topups:Array.isArray(r.topups)?r.topups:[]
+  };
+  renderAdminHistory();
+ }catch(e){
+  $('adminHistGen').innerHTML='<div class="adminrow">Lỗi: '+esc(e.message)+'</div>';
+  setMsg('adminHistMsg','Lỗi: '+e.message,false);
+ }
+}
+
+/* ================= TẢI FILE / CÔNG CỤ ================= */
 const save=(data,name)=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000)};
+$('redl').onclick=()=>{if(lastOut)save(lastOut[0],lastOut[1])};
 const allSlots=()=>[...document.querySelectorAll('.slot')];
 const slots=()=>allSlots().filter(s=>s.id!=='slot2'||$('use2').checked);
 const idsOf=s=>[...new Set(s.querySelector('.sid').value.split(',').map(x=>x.trim()).filter(Boolean))];
@@ -393,21 +1026,19 @@ const applyUse2=()=>{
  $('slot2').querySelector('.sstat').textContent=on?'':'Đã tắt';
  checkDup();
 };
-$('use2').onchange=()=>{if(locked)return;applyUse2()};
+$('use2').onchange=()=>applyUse2();
 applyUse2();
-/* ====== CẤU HÌNH FILE TRÊN SUPABASE STORAGE (bucket public) ======
-   name = tên file đầu ra người dùng tải về (tên gốc của game, KHÔNG đổi)
-   bundle/d1/d2 = tên file bạn up lên bucket */
+/* ====== CẤU HÌNH FILE TRÊN SUPABASE STORAGE (bucket public) ====== */
 const BUCKET='uabe-files';
 const FILES={
- android:{label:'Android',name:'shaders.OMFd4hA1zxkPVCeTGXNDssFQbgI~3D',bundle:'android_assets.bin',d1:'2lopffvnadr.txt',d2:'keomoadr.txt'},
- ios:{label:'iOS',name:'shaders.P0K3UG2TfecMBhWMMV~2Fu8ReudIk~3D',bundle:'ios_assets.bin',d1:'2lopffvnios.txt',d2:'keomoios.txt'}
+ android:{label:'Android',name:'shaders.aAAwqINVg4UjewnSTrS0QWMxEE8~3D',bundle:'android_assets.bin',d1:'2lopffvnadr.txt',d2:'keomoadr.txt'},
+ ios:{label:'iOS',name:'shaders.BMhRmCsrcU9ZiRDgeggTMr1deoc~3D',bundle:'ios_assets.bin',d1:'2lopffvnios.txt',d2:'keomoios.txt'}
 };
 let loadTok=0;
 const fetchPub=async p=>{if(!sb)throw new Error('chưa cấu hình Supabase');const u=sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('không tải được '+p+' ('+r.status+')');return r};
 const loadPlat=async p=>{
- if(locked)return;
- const F=FILES[p],mine=++loadTok;
+ if(!user){showAuth();return}
+ const F=FILES[p],mine=++loadTok;currentPlat=p;
  $('pAdr').setAttribute('aria-pressed',String(p==='android'));$('pIos').setAttribute('aria-pressed',String(p==='ios'));
  $('w').hidden=true;S=null;log('');$('info').textContent='Đang tải dữ liệu '+F.label+'...';
  try{
@@ -420,9 +1051,10 @@ const loadPlat=async p=>{
 };
 $('pAdr').onclick=()=>loadPlat('android');$('pIos').onclick=()=>loadPlat('ios');
 const doImport=async()=>{
- if(locked)return log('Lỗi: key đã dùng, hết lượt.');
+ if(!user||!profile)return log('Lỗi: chưa đăng nhập.');
  if(!S)return log('Lỗi: chưa chọn Android hoặc iOS.');
- if(!activeKey){log('');return openKey()}
+ const price=Number(appConfig.create_price||0);
+ if(turnsOf(profile)<1)return log('Lỗi: hết lượt tạo. Bạn cần 1 lượt ('+fmtVnd(price)+'), hiện có '+fmtVnd(profile.balance)+'. Bấm "Mua lượt tạo" để thêm.');
  const M=slots().map((s,i)=>({s,n:i+1,ids:idsOf(s),f:s.id==='slot1'?(sh.orig?1:null):(dim.orig?1:null),st:s.querySelector('.sstat')}));
  const use=M.filter(x=>x.ids.length||x.f);
  if(!use.length)return log('Lỗi: chưa chọn file txt'+($('use2').checked?'':' (mục 2 đang tắt)')+'.');
@@ -444,22 +1076,49 @@ const doImport=async()=>{
   x.st.textContent=bad?'Có lỗi import':'OK';
  }
  if(!ok)return log('Lỗi: không import được object nào.');
+ let uploadedPath='';
  try{
   const out=rebuild(S);
-  let consumed=false;
-  if(activeKey&&sb){const r=await sb.rpc('finish_uabe_key',{p_key:activeKey});if(r.error)return log('Lỗi: chưa xác nhận được key ('+r.error.message+'). Thử lại.');consumed=!!r.data}
-  if(!consumed)return log('Lỗi: key không hợp lệ hoặc đã hết lượt.');
+  const path=user.id+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2)+'.bin';
+  const up=await sb.storage.from('uabe-history').upload(path,new Blob([out],{type:'application/octet-stream'}),{upsert:false});
+  if(up.error)return log('Lỗi lưu file vào lịch sử: '+up.error.message);
+  uploadedPath=path;
+  const {data:pay,error:payErr}=await sb.rpc('consume_credit',{p_storage_path:path,p_file_name:fname,p_size:out.byteLength,p_platform:currentPlat});
+  if(payErr||!pay||pay.ok===false){
+   try{await sb.storage.from('uabe-history').remove([path])}catch(_){}
+   uploadedPath='';
+   return log('Lỗi: '+(payErr?.message||pay?.message||'Số dư không đủ để tạo file.'));
+  }
+  uploadedPath='';
   lastOut=[out,fname];
-  const kh=await kid(activeKey);usedAdd(kh);
-  let kept=true;try{await dbPut(kh,{name:fname,data:out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength),time:Date.now()})}catch(e){kept=false}
-  $('redl').hidden=false;save(out,fname);
-  log('Import OK — đã lưu '+fname+(er?' (có '+er+' lỗi)':'')+' — key đã dùng, hết lượt. Nếu máy chưa tự tải, bấm "Tải lại file".'+(kept?' File được giữ trên máy này: vào lại bằng key này sẽ chỉ có nút tải.':' Không lưu được bản sao trên máy này.'));lockApp();
- }
- catch(e){log('Lỗi khi lưu: '+e.message)}
+  $('redl').hidden=false;
+  $('dltext').textContent=fname+' · '+(out.byteLength/1048576).toFixed(1)+' MB · '+new Date().toLocaleString('vi-VN');
+  $('dlinfo').hidden=false;
+  save(out,fname);
+  profile={...profile,balance:Number(pay.balance??profile?.balance??0)};
+  renderProfile();
+  log('Tạo file OK — đã trừ 1 lượt ('+fmtVnd(pay.price??price)+')'+(er?' (có '+er+' lỗi import)':'')+'. Còn '+turnsOf(profile)+' lượt. File đã lưu trong Lịch sử.');
+  refreshProfile().catch(()=>{});
+ }catch(e){if(uploadedPath){try{await sb.storage.from('uabe-history').remove([uploadedPath])}catch(_){}}log('Lỗi khi lưu: '+e.message)}
 };
 let busy=false;
 const runImport=async()=>{if(busy)return;busy=true;try{await doImport()}finally{busy=false}};
-$('bi').onclick=runImport;
+async function showDownloadConfirm(){
+ if(!user||!profile)return log('Lỗi: chưa đăng nhập.');
+ if(!S)return log('Lỗi: chưa chọn Android hoặc iOS.');
+ await refreshProfile();
+ const price=Number(appConfig.create_price||0),turns=turnsOf(profile);
+ if(turns<1)return log('Lỗi: hết lượt tạo. Bạn cần 1 lượt ('+fmtVnd(price)+'), hiện có '+fmtVnd(profile?.balance)+'. Bấm "Mua lượt tạo" để thêm.');
+ $('confirmPrice').textContent=fmtVnd(price);
+ $('confirmBal').textContent=turns+' lượt';
+ $('confirmOk').textContent='Tạo file (−1 lượt)';
+ openModal('confirmModal');
+}
+$('confirmCancel').onclick=()=>closeModal('confirmModal');
+$('confirmOk').onclick=()=>{closeModal('confirmModal');runImport()};
+$('bi').onclick=showDownloadConfirm;
+
+/* ================= MÀU BOM KEO ================= */
 const dim={ready:false,text:'',orig:'',hits:[]};
 const dIds=['r2','g2','b2','a2'];
 const dclamp=n=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0));
@@ -565,7 +1224,6 @@ const v3=a=>'vec3('+a.map(fl).join(', ')+')',C1=v3(L.c1),C2=v3(L.c2),P=L.period;
 const hn='(vs_HEIGHT - ('+fl(g.offset)+')) * '+fl(1/g.height);
 const nw=genNew(L.eff,P,hn,C1,C2,E3);if(nw)return{c:nw.c,H:!!nw.H,pre:nw.pre,P:!!nw.P,af:!!nw.af};
 let c='',H=false;
-if(L.eff==='grad'){H=true;c='    float f = clamp('+hn+', 0.0, 1.0);\n    vec3 col = mix('+C1+', '+C2+', f);\n';return{c,H}}
 if(L.eff==='fade')c='    float f = 0.5 + 0.5 * sin(_Time.y * '+fl(TAU/P)+');\n';
 else if(L.eff==='blink')c='    float f = step(0.0, sin(_Time.y * '+fl(TAU/P)+'));\n';
 else if(L.eff==='scroll'){H=true;c='    float f = 0.5 + 0.5 * sin('+fl(TAU)+' * ('+hn+' + _Time.y * '+fl(1/P)+'));\n'}
@@ -594,24 +1252,36 @@ const s=lat(ch),k=s.indexOf('#ifdef VERTEX'),ol=new DataView(ch.buffer,ch.byteOf
 const body=s.substr(k,ol),fi=body.indexOf('#ifdef FRAGMENT');let V=body.slice(0,fi),F=body.slice(fi);
 const E3=F.includes('#version 300 es');if(!E3&&!F.includes('#version 100'))throw new Error('Kiểu GLSL này chưa được hỗ trợ (không phải GLES2/GLES3).');
 if(/\b_Time\b/.test(F))throw new Error('File này đã bị sửa rồi. Hãy dùng file dump gốc.');
-const r=gen(L,g,U,E3,V.includes('uniform \tvec3 _WorldSpaceCameraPos;'));if(!r)return ch;
-const A='uniform \tmediump vec4 '+U+';\n';if(!F.includes(A))throw new Error('Không thấy '+U+'. Hãy dùng file dump gốc.');
-const FI=E3?'in highp ':'varying highp ',VO=E3?'out highp ':'varying highp ';
-F=F.replace(A,()=>A+'uniform \thighp vec4 _Time;\n'+(r.H?FI+'float vs_HEIGHT;\n':'')+(r.G?FI+'vec3 vs_WPOS;\n'+(r.cam?FI+'vec3 vs_VIEW;\n':''):'')+(r.P?FI+'vec3 vs_RPOS;\n':''));
-if(r.G&&!E3)F=F.replace('#version 100\n',()=>'#version 100\n#extension GL_OES_standard_derivatives : enable\n');
-if(r.pre){if(F.split(M).length!==2)throw new Error('Fragment không đúng mẫu.');F=F.replace(M,()=>r.pre+M)}
-const B1='    SV_Target0 = '+U+';\n',B2='    SV_Target0.xyz = '+U+'.xyz;\n';
-if(F.split(B1).length===2)F=F.replace(B1,()=>r.c+'    SV_Target0.xyz = col;\n    SV_Target0.w = '+U+'.w'+(r.al?' * ('+r.al+')':'')+(r.af?' * af':'')+';\n');
-else if(F.split(B2).length===2)F=F.replace(B2,()=>r.c+'    SV_Target0.xyz = col;\n');
-else throw new Error('Không thấy dòng xuất màu của '+U+'. Hãy dùng file dump gốc.');
-if(r.H||r.G||r.P){
-if(V.split(M).length!==2||!V.includes('hlslcc_mtx4x4unity_ObjectToWorld[4]')||!V.includes('in_POSITION0'))throw new Error('Vertex shader không đúng mẫu.');
-let dc='',as='';
-if(r.H){dc+=VO+'float vs_HEIGHT;\n';as+='    vs_HEIGHT = dot(vec3(hlslcc_mtx4x4unity_ObjectToWorld[0].y, hlslcc_mtx4x4unity_ObjectToWorld[1].y, hlslcc_mtx4x4unity_ObjectToWorld[2].y), in_POSITION0.xyz);\n'}
-if(r.G){dc+=VO+'vec3 vs_WPOS;\n'+(r.cam?VO+'vec3 vs_VIEW;\n':'');
+const r=gen(L,g,U,E3,V.includes('uniform \tvec3 _WorldSpaceCameraPos;'));
+const wanim=(U==='_OutLineColor'&&g.wanim&&g.wanim.mode!=='static')?g.wanim:null;
+if(!r&&!wanim)return ch;
+if(r){
+  const A='uniform \tmediump vec4 '+U+';\n';if(!F.includes(A))throw new Error('Không thấy '+U+'. Hãy dùng file dump gốc.');
+  const FI=E3?'in highp ':'varying highp ',VO=E3?'out highp ':'varying highp ';
+  F=F.replace(A,()=>A+'uniform \thighp vec4 _Time;\n'+(r.H?FI+'float vs_HEIGHT;\n':'')+(r.G?FI+'vec3 vs_WPOS;\n'+(r.cam?FI+'vec3 vs_VIEW;\n':''):'')+(r.P?FI+'vec3 vs_RPOS;\n':''));
+  if(r.G&&!E3)F=F.replace('#version 100\n',()=>'#version 100\n#extension GL_OES_standard_derivatives : enable\n');
+  if(r.pre){if(F.split(M).length!==2)throw new Error('Fragment không đúng mẫu.');F=F.replace(M,()=>r.pre+M)}
+  const B1='    SV_Target0 = '+U+';\n',B2='    SV_Target0.xyz = '+U+'.xyz;\n';
+  if(F.split(B1).length===2)F=F.replace(B1,()=>r.c+'    SV_Target0.xyz = col;\n    SV_Target0.w = '+U+'.w'+(r.al?' * ('+r.al+')':'')+(r.af?' * af':'')+';\n');
+  else if(F.split(B2).length===2)F=F.replace(B2,()=>r.c+'    SV_Target0.xyz = col;\n');
+  else throw new Error('Không thấy dòng xuất màu của '+U+'. Hãy dùng file dump gốc.');
+}
+const needV=(r&&(r.H||r.G||r.P))||!!wanim;
+if(needV){
+  if(V.split(M).length!==2||!V.includes('hlslcc_mtx4x4unity_ObjectToWorld[4]')||!V.includes('in_POSITION0'))throw new Error('Vertex shader không đúng mẫu.');
+  const VO=E3?'out highp ':'varying highp ';let dc='',as='';
+  if(r&&r.H){dc+=VO+'float vs_HEIGHT;\n';as+='    vs_HEIGHT = dot(vec3(hlslcc_mtx4x4unity_ObjectToWorld[0].y, hlslcc_mtx4x4unity_ObjectToWorld[1].y, hlslcc_mtx4x4unity_ObjectToWorld[2].y), in_POSITION0.xyz);\n'}
+  if(r&&r.G){dc+=VO+'vec3 vs_WPOS;\n'+(r.cam?VO+'vec3 vs_VIEW;\n':'');
 as+='    vs_WPOS = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_POSITION0.xxx + hlslcc_mtx4x4unity_ObjectToWorld[1].xyz * in_POSITION0.yyy + hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_POSITION0.zzz + hlslcc_mtx4x4unity_ObjectToWorld[3].xyz;\n'+(r.cam?'    vs_VIEW = _WorldSpaceCameraPos - vs_WPOS;\n':'');}
-if(r.P){dc+=VO+'vec3 vs_RPOS;\n';as+='    vs_RPOS = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_POSITION0.xxx + hlslcc_mtx4x4unity_ObjectToWorld[1].xyz * in_POSITION0.yyy + hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_POSITION0.zzz;\n'}
-V=V.replace(M,()=>dc+M+as)}
+  if(r&&r.P){dc+=VO+'vec3 vs_RPOS;\n';as+='    vs_RPOS = hlslcc_mtx4x4unity_ObjectToWorld[0].xyz * in_POSITION0.xxx + hlslcc_mtx4x4unity_ObjectToWorld[1].xyz * in_POSITION0.yyy + hlslcc_mtx4x4unity_ObjectToWorld[2].xyz * in_POSITION0.zzz;\n'}
+  if(wanim){
+    if(!V.includes('uniform \thighp vec4 _Time;'))dc='uniform \thighp vec4 _Time;\n'+dc;
+    const wa='mix('+fl(Math.min(wanim.min,wanim.max))+', '+fl(Math.max(wanim.min,wanim.max))+', 0.5 + 0.5 * sin(_Time.y * '+fl(TAU/Math.max(.2,wanim.period))+'))';
+    as='    float _owAnim = '+wa+';\n'+as;
+    V=V.replace(/\b_OutLineWidth\b/g,(m,off,src)=>{const ls=src.lastIndexOf('\n',off)+1,le=src.indexOf('\n',off);const line=src.slice(ls,le<0?src.length:le);return /^\s*uniform\b/.test(line)?m:'_owAnim'});
+  }
+  V=V.replace(M,()=>dc+M+as)
+}
 let nb=V+F;nb=nb.slice(0,nb.lastIndexOf('#endif\n'));while((nb.length+7)%8)nb+='\n';nb+='#endif\n';
 return Uint8Array.from([...ch.slice(0,k-4),...u32(nb.length),...unlat(nb),...ch.slice(ch.length-8)])}
 function parseDump(src){
@@ -632,81 +1302,24 @@ function inspect(src){const d=parseDump(src),ps=d.prog.filter(Boolean);
 if(!ps.length)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
 const es=[...new Set(ps.map(p=>p.es))].join('/');
 return es+(es==='GLES2'?' (FFVN ADR)':es==='GLES3'?' (FF Max)':es==='Metal'?' (FFVN iOS)':'')+': '+ps.filter(p=>p.U==='_OutLineColor').length+' viền, '+ps.filter(p=>p.U==='_XRayColor').length+' bên trong'}
-/* Tách pass "ruột" (_XRayColor) thành 2 pass:
-   - pass gốc: ZTest LessEqual  = chỉ vẽ phần nhìn thấy  -> màu trước tường (cfg.in)
-   - pass copy: ZTest Greater   = chỉ vẽ phần bị che     -> màu sau tường (cfg.inB)
-   Màu ghi thẳng vào GLSL nên không cần thêm uniform / material param. */
-function dualPass(r,map){
-const L=r.split('\n');let hi=-1,nOld=0;
-for(let i=0;i<L.length-1;i++){
- if(L[i].trim()!=='0 vector m_Passes')continue;
- const m=/^\s*1 Array Array \((\d+) items\)\s*$/.exec(L[i+1]);
- if(m){hi=i+1;nOld=+m[1];break}}
-if(hi<0)throw new Error('Không thấy mảng m_Passes trong dump shader.');
-const sz=hi+1;if(!/^(\s*)0 int size = \d+\s*$/.exec(L[sz]))throw new Error('Mảng m_Passes không đúng mẫu.');
-const mi=/^(\s*)\[\d+\]\s*$/.exec(L[hi+2]);if(!mi)throw new Error('Mảng m_Passes không đúng mẫu.');
-const ind=mi[1],reInd=new RegExp('^'+ind+'\\[(\\d+)\\]$');
-const starts=[];
-for(let i=hi+2;i<L.length;i++){const m=reInd.exec(L[i]);if(m&&+m[1]===starts.length)starts.push(i);else if(!L[i].trim())continue;else if(!L[i].startsWith(ind))break}
-if(!starts.length)throw new Error('Mảng m_Passes rỗng.');
-let end=L.length;
-for(let i=starts[starts.length-1]+1;i<L.length;i++){if(!L[i].trim())continue;if(!L[i].startsWith(ind)){end=i;break}}
-const hits=[];
-for(let k=0;k<starts.length;k++){const a=starts[k],b=k+1<starts.length?starts[k+1]:end;
- if(L.slice(a,b).some(x=>{const m=/m_BlobIndex = (\d+)/.exec(x);return m&&(m[1] in map)}))hits.push([a,b])}
-if(!hits.length)throw new Error('Không thấy pass chứa shader cần tách 2 màu.');
-const add=[];
-hits.forEach(([a0,b0],q)=>{
-for(let i=a0;i<b0;i++){if(!/^\s*0 SerializedShaderFloatValue zTest\s*$/.test(L[i]))continue;
- const m=/^(\s*)0 float val = [-\d.]+/.exec(L[i+1]);if(m)L[i+1]=m[1]+'0 float val = 4';break}
-const cp=L.slice(a0,b0);
-cp[0]=ind+'['+(starts.length+q)+']';
-for(let i=1;i<cp.length;i++){
- if(/^\s*0 SerializedShaderFloatValue zTest\s*$/.test(cp[i])){
-  const m=/^(\s*)0 float val = [-\d.]+/.exec(cp[i+1]);if(m)cp[i+1]=m[1]+'0 float val = 5';continue}
- let m;
- if((m=/^(\s*0 unsigned int m_BlobIndex = )(\d+)\s*$/.exec(cp[i]))){const k=+m[2];if(k in map)cp[i]=m[1]+map[k];continue}
- if((m=/^(\s*0 int gpuProgramID = )(\d+)\s*$/.exec(cp[i]))){cp[i]=m[1]+(((+m[2]*1103515245+12345)>>>0)%2000000000);continue}}
-add.push(...cp)});
-L.splice(end,0,...add);
-L[hi]=L[hi].replace(/\(\d+ items\)/,'('+(nOld+hits.length)+' items)');
-L[sz]=L[sz].replace(/0 int size = \d+/,'0 int size = '+(nOld+hits.length));
-return L.join('\n')}
 function build(src,cfg){
-const{nl,t,ch,prog}=parseDump(src);let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl;
-const dualI=!!cfg.inB,dualO=!!cfg.outB,dual=dualI||dualO,bmap={};
-prog.forEach((p,i)=>{if(!p)return;
- if(p.mtl){
-  if(dualI&&p.U==='_XRayColor'){
-   const og=ch[i];ch[i]=patchMetal(og,p.U,cfg.in,use,cfg.g);
-   ch.push(patchMetal(og,p.U,cfg.inB,use,cfg.g));bmap[i]=ch.length-1;cnt++;return}
-  if(dualO&&p.U==='_OutLineColor'){
-   const og=ch[i];ch[i]=patchMetal(og,p.U,cfg.out,use,cfg.g);
-   ch.push(patchMetal(og,p.U,cfg.outB,use,cfg.g));bmap[i]=ch.length-1;cnt++;return}
-  ch[i]=patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use,cfg.g);cnt++;return}
- const lay=p.U==='_XRayColor'?cfg.in:cfg.out;
- if(dualI&&p.U==='_XRayColor'){
-  const front=patchChunk(ch[i],p.U,lay,cfg.g),back=patchChunk(ch[i],p.U,cfg.inB,cfg.g);
-  ch[i]=front;ch.push(back);bmap[i]=ch.length-1;cnt++;return}
- if(dualO&&p.U==='_OutLineColor'){
-  const front=patchChunk(ch[i],p.U,lay,cfg.g),back=patchChunk(ch[i],p.U,cfg.outB,cfg.g);
-  ch[i]=front;ch.push(back);bmap[i]=ch.length-1;cnt++;return}
- ch[i]=patchChunk(ch[i],p.U,lay,cfg.g);cnt++});
-if(mtl&&use){ch.forEach((c,i)=>{ch[i]=fixBlob(c)});ch.forEach((c,i)=>{const t=lat(c);if(t.includes('vertex Mtl_VertexOut')&&t.includes('xlatMtlMain'))ch[i]=patchMetalV(c,t.includes('_OutLineWidth')?(dualO?[cfg.out,cfg.outB]:[cfg.out]):(dualI?[cfg.in,cfg.inB]:[cfg.in]),cfg.g)})}
+const{nl,t,ch,prog}=parseDump(src);const n=ch.length;let cnt=0;const mtl=prog.some(p=>p&&p.mtl),use=mtl;
+const G={...cfg.g,wanim:cfg.wanim};
+prog.forEach((p,i)=>{if(!p)return;ch[i]=(p.mtl?patchMetal(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,use,G):patchChunk(ch[i],p.U,p.U==='_XRayColor'?cfg.in:cfg.out,G));cnt++});
+if(mtl&&use){ch.forEach((c,i)=>{ch[i]=fixBlob(c)});ch.forEach((c,i)=>{const t=lat(c);if(t.includes('vertex Mtl_VertexOut')&&t.includes('xlatMtlMain')){ch[i]=patchMetalV(c,t.includes('_OutLineWidth')?cfg.out:cfg.in,G,t.includes('_OutLineWidth'));ch[i]=fixBlob(ch[i])}})}
 if(!cnt)throw new Error('Không thấy shader _XRayColor hoặc _OutLineColor trong file này.');
-const n=ch.length;
 const hd=new Uint8Array(4+n*12);new DataView(hd.buffer).setUint32(0,n,true);let pos=hd.length;
 ch.forEach((c,i)=>{const d=new DataView(hd.buffer);d.setUint32(4+i*12,pos,true);d.setUint32(8+i*12,c.length,true);pos+=c.length});
 const nd=new Uint8Array(pos);nd.set(hd,0);let p=hd.length;for(const c of ch){nd.set(c,p);p+=c.length}
 const comp=lz4enc(nd);
+const wdef=(cfg.wanim&&cfg.wanim.mode!=='static')?Math.max(0,Math.max(cfg.wanim.min,cfg.wanim.max)):cfg.outlineWidth;
 let r=t.replace(/0 SerializedProperty data\n(?:(?!0 SerializedProperty data)[\s\S])*/g,block=>{
 if(!/[01] string m_Name = "_OutLineWidth"/.test(block))return block;
-return block.replace(/(0 float m_DefValue\[0\] = )[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/,(_,a)=>a+fl(cfg.outlineWidth));
+return block.replace(/(0 float m_DefValue\[0\] = )[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/,(_,a)=>a+fl(wdef));
 });
 zwritePatched=false;
 r=r.replace(/ZWrite[ \t]+On\b/gi,()=>{zwritePatched=true;return'ZWrite Off'})
  .replace(/\b(m_ZWrite|m_DepthWrite)([^\n=]*=\s*)1\b/g,(_,k,mid)=>{zwritePatched=true;return k+mid+'0'});
-if(dual)r=dualPass(r,bmap);
 r=r.replace(/(0 vector compressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+comp.length)
 .replace(/(0 vector decompressedLengths[\s\S]*?unsigned int data = )\d+/,(_,a)=>a+nd.length);
 const s0=r.indexOf(' 0 vector compressedBlob\n'),e0=r.indexOf(' 0 vector stageCounts\n');
@@ -738,18 +1351,34 @@ if(m.includes(A))m=m.replace(A,()=>c+'    output.SV_Target0 = half4(half3(col), 
 else if(m.includes(B))m=m.replace(B,()=>c+'    output.SV_Target0.xyz = half3(col);\n');
 else throw new Error('Không thấy dòng xuất màu của '+U+'. Hãy dùng file dump gốc.')}
 return mjoin(ch,h,m)}
-function patchMetalV(ch,Ls,g){
-const rs=Ls.map(L=>gen(L,g,'U',true,true)).filter(Boolean),V=[...new Set(rs.flatMap(vlist))];if(!V.length)return ch;const h=mhead(ch);let m=h.m;
-if(rs.some(r=>r.cam)&&!m.includes('_WorldSpaceCameraPos'))throw new Error('Vertex Metal thiếu _WorldSpaceCameraPos.');
-const OP='    float4 mtl_Position [[ position, invariant ]];\n',OO='    Mtl_VertexOut output;\n';
-if(!m.includes(OP)||m.split(OO).length!==2)throw new Error('Vertex Metal không đúng mẫu.');
-const M='VGlobals.hlslcc_mtx4x4unity_ObjectToWorld',p='input.POSITION0',rot=M+'[0].xyz * '+p+'.xxx + '+M+'[1].xyz * '+p+'.yyy + '+M+'[2].xyz * '+p+'.zzz',
-as={vs_HEIGHT:'dot(float3('+M+'[0].y, '+M+'[1].y, '+M+'[2].y), '+p+'.xyz)',vs_WPOS:rot+' + '+M+'[3].xyz',vs_VIEW:'VGlobals._WorldSpaceCameraPos - output.vs_WPOS',vs_RPOS:rot};
-m=m.replace(OP,()=>OP+V.map(v=>'    '+vty(v)+' '+v+' [[ user('+v.replace('vs_','vs')+') ]];\n').join(''));
-m=m.replace(OO,()=>OO+V.map(v=>'    output.'+v+' = '+as[v]+';\n').join(''));
+function patchMetalV(ch,L,g,isOutline){
+const wanim=(isOutline&&g.wanim&&g.wanim.mode!=='static')?g.wanim:null;
+const r=gen(L,g,'U',true,true),V=r?vlist(r):[];if(!V.length&&!wanim)return ch;const h=mhead(ch);let m=h.m;
+if(r.cam&&!m.includes('_WorldSpaceCameraPos'))throw new Error('Vertex Metal thiếu _WorldSpaceCameraPos.');
+if(V.length){
+  const OP='    float4 mtl_Position [[ position, invariant ]];\n',OO='    Mtl_VertexOut output;\n';
+  if(!m.includes(OP)||m.split(OO).length!==2)throw new Error('Vertex Metal không đúng mẫu.');
+  const M='VGlobals.hlslcc_mtx4x4unity_ObjectToWorld',p='input.POSITION0',rot=M+'[0].xyz * '+p+'.xxx + '+M+'[1].xyz * '+p+'.yyy + '+M+'[2].xyz * '+p+'.zzz',
+  as={vs_HEIGHT:'dot(float3('+M+'[0].y, '+M+'[1].y, '+M+'[2].y), '+p+'.xyz)',vs_WPOS:rot+' + '+M+'[3].xyz',vs_VIEW:'VGlobals._WorldSpaceCameraPos - output.vs_WPOS',vs_RPOS:rot};
+  m=m.replace(OP,()=>OP+V.map(v=>'    '+vty(v)+' '+v+' [[ user('+v.replace('vs_','vs')+') ]];\n').join(''));
+  m=m.replace(OO,()=>OO+V.map(v=>'    output.'+v+' = '+as[v]+';\n').join(''));
+}
+if(wanim){
+  if(!/struct VGlobals[\s\S]*?float4 _Time;/.test(m)){
+    const vgStart=m.indexOf('struct VGlobals');
+    const vgEnd=vgStart>=0?m.indexOf('\n};',vgStart):-1;
+    if(vgEnd>vgStart) m=m.slice(0,vgEnd)+'\n    float4 _Time;'+m.slice(vgEnd);
+  }
+  const wa='mix('+fl(Math.min(wanim.min,wanim.max))+', '+fl(Math.max(wanim.min,wanim.max))+', 0.5 + 0.5 * sin(VGlobals._Time.y * '+fl(TAU/Math.max(.2,wanim.period))+'))';
+  m=m.replace(/\bVGlobals\._OutLineWidth\b/g,'_owAnim');
+  const OO='    Mtl_VertexOut output;\n';
+  if(m.includes(OO) && m.includes('_owAnim')) m=m.replace(OO,OO+'    float _owAnim = '+wa+';\n');
+}
 return mjoin(ch,h,m)}
-function fixBlob(c){if(c.length<40||c[0]!==0xba||c[1]!==0x75||c[2]!==0x0a||c[3]!==0x0c||lat(c.subarray(28,36))!=='FGlobals')return c;
-if(new DataView(c.buffer,c.byteOffset).getUint32(36,true)!==8)return c;const o=c.slice();new DataView(o.buffer).setUint32(36,32,true);return o}
+function fixBlob(c){if(c.length<40||c[0]!==0xba||c[1]!==0x75||c[2]!==0x0a||c[3]!==0x0c)return c;
+const name=lat(c.subarray(28,36));
+if(name==='FGlobals'){const sz=new DataView(c.buffer,c.byteOffset).getUint32(36,true);if(sz===8){const o=c.slice();new DataView(o.buffer).setUint32(36,32,true);return o}}
+return c}
 function mtlText(r){
 const L=r.split('\n'),M=[];L.forEach((x,i)=>{if(x.trim()==='0 map m_NameIndices')M.push(i)});if(!M.length)throw new Error('Không thấy m_NameIndices.');let c=0;
 for(let mi=M.length-1;mi>=0;mi--){const ni=M[mi],end=mi+1<M.length?M[mi+1]:L.length;
@@ -771,16 +1400,15 @@ return{inspect,build,get zwrite(){return zwritePatched}};
 const sh={ok:false,text:'',orig:'',err:'',info:''};
 const SHEFF=[['keep','Giữ nguyên (1 màu)'],['blink','Nháy cứng'],['fade','Chuyển mượt'],['rainbow','Cầu vồng'],['hologram','Hologram'],['electric','Điện giật'],['plasma','Plasma'],['radar','Radar'],['spiral','Xoắn ốc'],['voronoi','Tinh thể']];
 const SHHINT={keep:'',blink:'',fade:'',rainbow:'',hologram:'',electric:'',plasma:'',radar:'',spiral:'',voronoi:''};
-const SHLAY=[{k:'in',w:'#ff2200',n:'Trong',e:'rainbow',a:'#0000ff',b:'#00ff00',p:4,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'},{k:'out',w:'#ffffff',n:'Viền',e:'rainbow',a:'#ff0000',b:'#ffff00',p:2,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'}];
-$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div id="s1'+l.k+'bw"><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div id="s1'+l.k+'wbox" hidden><label class="chkrow" style="margin:8px 0 0"><input type="checkbox" id="s1'+l.k+'wc"><span>Đổi màu khi sau tường</span></label><div id="s1'+l.k+'wcw" class="shrow" hidden><div><label>Màu sau tường</label><input id="s1'+l.k+'wb" type="color" value="'+l.w+'"></div></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
+const SHLAY=[{k:'in',n:'Trong',e:'rainbow',a:'#0000ff',b:'#00ff00',p:4,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'},{k:'out',n:'Viền',e:'rainbow',a:'#ff0000',b:'#ffff00',p:2,o:100,t:1,f:.5,gl:1.2,rim:.4,gc:'#ffffff'}];
+$('shlayers1').innerHTML=SHLAY.map(l=>'<div class="shcard"><h3>'+l.n+'</h3><select id="s1'+l.k+'e">'+SHEFF.map(e=>'<option value="'+e[0]+'"'+(e[0]===l.e?' selected':'')+'>'+e[1]+'</option>').join('')+'</select><p class="hint" id="s1'+l.k+'h" style="margin:5px 0 0"></p><div class="shrow"><div><label>Màu 1</label><input id="s1'+l.k+'a" type="color" value="'+l.a+'"></div><div id="s1'+l.k+'bw"><label>Màu 2</label><input id="s1'+l.k+'b" type="color" value="'+l.b+'"></div><div><label>Chu kỳ (s)</label><input id="s1'+l.k+'p" type="number" min="0.2" max="60" step="0.1" value="'+l.p+'"></div></div><div class="shrow" style="grid-template-columns:1fr"><div><label>Độ đục (%)</label><input id="s1'+l.k+'o" type="number" min="5" max="100" step="5" value="'+l.o+'"></div></div><div class="shrow"><div><label>Độ bóng</label><input id="s1'+l.k+'gl" type="number" min="0" max="3" step="0.1" value="'+l.gl+'"></div><div><label>Rim</label><input id="s1'+l.k+'rim" type="number" min="0" max="3" step="0.1" value="'+l.rim+'"></div><div><label>Màu bóng</label><input id="s1'+l.k+'gc" type="color" value="'+l.gc+'"></div></div></div>').join('');
 const shv=id=>$(id).value,shhex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),shnum=(id,d,lo,hi)=>{const v=parseFloat(shv(id));return Math.min(hi,Math.max(lo,isFinite(v)?v:d))};
+const shWanim=()=>({mode:shv('sowm1'),min:shnum('sowmin1',1,0,20),max:shnum('sowmax1',5,0,20),period:shnum('sowp1',2,.2,60),base:shnum('sown1',3,0,20)});
 const shLay=k=>({eff:shv('s1'+k+'e'),c1:shhex(shv('s1'+k+'a')),c2:shhex(shv('s1'+k+'b')),period:shnum('s1'+k+'p',2,.2,60),opMin:shnum('s1'+k+'o',100,5,100)/100,opMax:shnum('s1'+k+'o',100,5,100)/100,gl:shnum('s1'+k+'gl',0,0,3),rim:shnum('s1'+k+'rim',0,0,3),gc:shhex(shv('s1'+k+'gc'))});
-const shCfg=()=>{const inL=shLay('in'),outL=shLay('out');
-const bk=(L,k)=>{const wc=$('s1'+k+'wc');return L.eff==='keep'&&wc&&wc.checked?{...L,c1:shhex($('s1'+k+'wb').value)}:null};
-return{in:inL,out:outL,outlineWidth:shnum('sown1',3,0,20),g:{height:shnum('shh1',.85,.1,5),offset:0,soft:.5},inB:bk(inL,'in'),outB:bk(outL,'out')}};
-const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||'';const wb=$('s1'+l.k+'bw');if(wb)wb.style.display=shv('s1'+l.k+'e')==='keep'?'none':'';const kp=shv('s1'+l.k+'e')==='keep',wx=$('s1'+l.k+'wbox'),wc=$('s1'+l.k+'wc'),ww=$('s1'+l.k+'wcw');if(wx)wx.hidden=!kp;if(ww&&wc)ww.hidden=!(kp&&wc.checked)});shHint();
-function shRebuild(){if(!sh.orig)return;try{const cf=shCfg();sh.text=SH.build(sh.orig,cf);sh.ok=true;sh.err='';const dt=cf.inB||cf.outB;
-$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')+(dt?' · đổi màu sau tường ('+(cf.inB&&cf.outB?'trong + viền':cf.inB?'trong':'viền')+')':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
+const shCfg=()=>({in:shLay('in'),out:shLay('out'),outlineWidth:shnum('sown1',3,0,20),wanim:shWanim(),g:{height:shnum('shh1',.85,.1,5),offset:0,soft:.5}});
+const shHint=()=>SHLAY.forEach(l=>{const h=$('s1'+l.k+'h');if(h)h.textContent=SHHINT[shv('s1'+l.k+'e')]||'';const wb=$('s1'+l.k+'bw');if(wb)wb.style.display=shv('s1'+l.k+'e')==='keep'?'none':''});shHint();
+const shWTog=()=>{const p=shv('sowm1')==='pulse';$('sowstatic1').hidden=p;$('sowpulse1').hidden=!p};shWTog();
+function shRebuild(){if(!sh.orig)return;try{sh.text=SH.build(sh.orig,shCfg());sh.ok=true;sh.err='';$('shstatus1').textContent='Đã chỉnh shader: '+sh.info+(SH.zwrite?' · ZWrite Off':'')}catch(e){sh.ok=false;sh.err=e.message;$('shstatus1').textContent='Lỗi shader: '+e.message}}
 function loadSh(text,name){sh.orig=text;$('shname1').textContent=name;
  try{sh.info=SH.inspect(text);shHint();shRebuild();if(!sh.ok)throw new Error(sh.err);$('edit1').hidden=false}
  catch(x){sh.orig='';sh.ok=false;sh.err=x.message;$('edit1').hidden=true;$('shname1').textContent=name+' — Lỗi: '+x.message}}
@@ -789,7 +1417,8 @@ $('shlayers1').addEventListener('change',()=>{shHint();shRebuild()});
 $('shh1').oninput=()=>shRebuild();
 $('sow1').oninput=()=>{$('sown1').value=$('sow1').value;shRebuild()};
 $('sown1').oninput=()=>{$('sow1').value=$('sown1').value;shRebuild()};
-
+$('sowm1').onchange=()=>{shWTog();shRebuild()};
+['sowmin1','sowmax1','sowp1'].forEach(id=>$(id).oninput=()=>shRebuild());
 const TAU=6.2831853,shcl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{const t=shcl((x-a)/(b-a));return t*t*(3-2*t)},frc=x=>x-Math.floor(x),hs=(x,y)=>frc(Math.sin(x*12.9898+y*78.233)*43758.5453),mx=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f),W3=[1,1,1];
 const shfx=(L,h,T)=>{const P=L.period,k=1/P,A=L.c1,B=L.c2;switch(L.eff){
 case'rainbow':{const hu=h+T*k;return[0,4,2].map(o=>shcl(Math.abs((((hu*6+o)%6)+6)%6-3)-1))}
@@ -811,7 +1440,10 @@ else if(L.eff==='radar'){const ang=Math.atan2(z,x+1e-5),sw=frc(T*2/L.period)*TAU
 if(c){c.push(af);return c}return null};
 const shShade=(L,h,T)=>{const X=shfx(L,h,T);if(X)return X;const P=L.period;let f;if(L.eff==='fade')f=.5+.5*Math.sin(T*TAU/P);else if(L.eff==='blink')f=Math.sin(T*TAU/P)>=0?1:0;else f=.5+.5*Math.sin(T*TAU/P);return L.c1.map((v,i)=>v+(L.c2[i]-v)*f)};
 const cx=$('shcv1').getContext('2d'),IM=cx.createImageData(120,240);
-(function loop(ms){const c=shCfg(),T=ms/1000,W=120,Hh=240,B=Math.min(45,Math.round(c.outlineWidth*(8/3))),D=IM.data,R={in:[],out:[]},P={},Q={in:[],out:[]};
+(function loop(ms){const c=shCfg(),T=ms/1000,W=120,Hh=240;let B=0;
+if(c.wanim&&c.wanim.mode==='pulse'){const a=Math.min(c.wanim.min,c.wanim.max),b=Math.max(c.wanim.min,c.wanim.max),per=Math.max(.2,c.wanim.period||2);B=Math.min(45,Math.round((a+(b-a)*(.5+.5*Math.sin(T*TAU/per)))*(8/3)))}
+else B=Math.min(45,Math.round(c.outlineWidth*(8/3)));
+const D=IM.data,R={in:[],out:[]},P={},Q={in:[],out:[]};
 if((N3.has(c.in.eff)||N3.has(c.out.eff))&&ms-(loop.t||-1e9)<120){requestAnimationFrame(loop);return}loop.t=ms;
 for(const n of['in','out']){const L=c[n];for(let y=0;y<Hh;y++)R[n][y]=L.eff==='keep'?L.c1.slice():N3.has(L.eff)?null:shShade(L,1-y/(Hh-1),T);
 const a=T*TAU/L.period,lx=Math.sin(a),ly=.8,lz=Math.cos(a),ln=Math.hypot(lx,ly,lz);
@@ -827,6 +1459,5 @@ let bg=((x>>3)+(y>>3))&1?.78:.55;
 const o=(y*W+x)*4,al=q.al*af;for(let k=0;k<3;k++)D[o+k]=(shcl(col[k])*al+bg*(1-al))*255;D[o+3]=255}
 cx.putImageData(IM,0,0);requestAnimationFrame(loop)})(0);
 checkDup();
-}
 </script>
 </body></html>
